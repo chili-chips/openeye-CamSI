@@ -6,7 +6,7 @@
 [![LintCrux](https://badgen.net/github/checks/chili-chips/openeye-CamSI/main/lintcrux?label=LintCrux)](https://github.com/chili-chips/openeye-CamSI/actions/workflows/lintcrux.yml)
 
 # openEye-CamSI
-Also see our [openEye-CamSI-Ethernet](https://github.com/chili-chips-ba/openeye-CamSI-ethernet) repo.
+Also see our [openEye-CamSI-Ethernet](https://github.com/chili-chips/openeye-CamSI-ethernet) repo.
 
 <div align="center">
    <img width="30%" src="0.doc/artwork/openeye.phex.png">
@@ -344,7 +344,7 @@ By selecting these values, the integration time is minimized, which is suitable 
 - [x] ✔ Add 1GE as second video sink, then move display to remote PC, via UDP VLC
 - [x] ✔ Document implementation via block diagram and project repo
 
-For additional detail, see our [openEye/CamSI-Ethernet](https://github.com/chili-chips-ba/openeye-CamSI-ethernet) repo.
+For additional detail, see our [openEye/CamSI-Ethernet](https://github.com/chili-chips/openeye-CamSI-ethernet) repo.
 
 ## Execution Play 4 - Porting to openXC7
 - [x] ✔ Create snap-free installation workflow
