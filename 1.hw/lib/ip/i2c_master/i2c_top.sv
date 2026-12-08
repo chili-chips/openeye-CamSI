@@ -45,8 +45,8 @@
 module i2c_top 
    import top_pkg::*;
 #(
-   parameter bus7_t I2C_SLAVE_ADDR = 7'd26,
-   parameter int    NUM_REGISTERS  = 58
+   parameter bus7_t SLAVE_ADDR = 7'd26,
+   parameter int    NUM_REGS   = 58
 )(
 
  //clocks and resets
@@ -62,7 +62,7 @@ module i2c_top
    output bus8_t debug_pins
 );
 
-   localparam CNT_WIDTH = $clog2(NUM_REGISTERS);
+   localparam int CNT_WIDTH = $clog2(NUM_REGS);
    typedef logic [CNT_WIDTH-1:0] cnt_t;
 
 //--------------------------------
@@ -74,14 +74,12 @@ module i2c_top
    cnt_t   i2c_reg_cnt;
    logic   i2c_reg_done;
 
-   bus32_t i2c_data_init[NUM_REGISTERS];
+   bus32_t i2c_data_init[NUM_REGS];
    bus8_t  i2c_data_in;
 
-   logic   i2c_scl_do;
    logic   i2c_scl_di;
    logic   i2c_scl_oe;
 
-   logic   i2c_sda_do; 
    logic   i2c_sda_di;
    logic   i2c_sda_oe;
    
@@ -93,7 +91,7 @@ module i2c_top
       .areset_n         (areset_n),       //i 
 
       .enable           (i2c_enable),     //i 
-      .slave_address    (I2C_SLAVE_ADDR), //i[6:0] 
+      .slave_address    (SLAVE_ADDR),     //i[6:0]
       .register_address (i2c_reg_addr),   //i[15:0] 
       .data_in          (i2c_data_in),    //i[7:0] 
       .register_done    (i2c_reg_done),   //o 
@@ -110,7 +108,7 @@ module i2c_top
       $readmemh(I2C_INIT_MEM_FILE, i2c_data_init);
    end
 
-   assign i2c_enable   = (i2c_reg_cnt < cnt_t'(NUM_REGISTERS));
+   assign i2c_enable   = (i2c_reg_cnt < cnt_t'(NUM_REGS));
    assign i2c_reg_addr = i2c_data_init[i2c_reg_cnt][31:16];
    assign i2c_data_in  = i2c_data_init[i2c_reg_cnt][15:8];
    assign i2c_pause    = i2c_data_init[i2c_reg_cnt][7:0];

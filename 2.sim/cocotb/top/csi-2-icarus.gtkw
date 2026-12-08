@@ -12,8 +12,8 @@
 *-15.966154 69370000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
 [treeopen] top.
 [treeopen] top.u_csi_rx_top.
-[treeopen] top.u_csi_rx_top.lane[0].
-[treeopen] top.u_csi_rx_top.lane[1].
+[treeopen] top.u_csi_rx_top.g_lane[0].
+[treeopen] top.u_csi_rx_top.g_lane[1].
 [treeopen] top.u_csi_rx_top.u_align_word.
 [treeopen] top.u_csi_rx_top.u_depacket.
 [sst_width] 305
@@ -61,17 +61,17 @@ top.u_csi_rx_top.word_data[15:0]
 @28
 top.u_csi_rx_top.word_valid
 top.u_csi_rx_top.byte_packet_done
-top.u_csi_rx_top.csi_sync_seq
+top.u_csi_rx_top.u_depacket.sync_seq
 top.u_csi_rx_top.wait_for_sync
 @200
--top/u_csi_rx_top/lane[0]/u_phy_dat
+-top/u_csi_rx_top/g_lane[0]/u_phy_dat
 @29
-top.u_csi_rx_top.lane[0].u_phy_dat.dphy_hs[1:0]
+top.u_csi_rx_top.g_lane[0].u_phy_dat.dphy_hs[1:0]
 @28
-top.u_csi_rx_top.lane[0].u_phy_dat.in_se
-top.u_csi_rx_top.lane[0].u_phy_dat.in_delayed
+top.u_csi_rx_top.g_lane[0].u_phy_dat.in_se
+top.u_csi_rx_top.g_lane[0].u_phy_dat.in_delayed
 @22
-top.u_csi_rx_top.lane[0].u_phy_dat.serdes_out[7:0]
+top.u_csi_rx_top.g_lane[0].u_phy_dat.serdes_out[7:0]
 @200
 -top/u_csi_rx_top/u_depacket
 @22

@@ -13,8 +13,8 @@
 [treeopen] .
 [treeopen] .top.
 [treeopen] .top.u_csi_rx_top.
-[treeopen] .top.u_csi_rx_top.lane[0].
-[treeopen] .top.u_csi_rx_top.lane[0].u_phy_dat.
+[treeopen] .top.u_csi_rx_top.g_lane[0].
+[treeopen] .top.u_csi_rx_top.g_lane[0].u_phy_dat.
 [treeopen] .top.u_hdmi_top.
 [treeopen] .top.u_isp.
 [treeopen] .top.u_isp.u_raw2rgb.

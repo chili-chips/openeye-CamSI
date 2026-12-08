@@ -71,7 +71,7 @@ module csi_rx_12bit_unpack
    logic dout_valid_up;
 
    // Unpack CSI packed 10-bit to 4 sequential 10-bit pixels
-   function logic [47:0] mipi12_unpack(input logic [47:0] packed_data);
+   function automatic logic [47:0] mipi12_unpack(input logic [47:0] packed_data);
       logic [47:0] result;
       result[11:0]  = {packed_data[7:0],   packed_data[19:16]};
       result[23:12] = {packed_data[15:8],  packed_data[23:20]};
@@ -87,24 +87,27 @@ module csi_rx_12bit_unpack
          dout_valid_int <= 1'b0;
       end else if (enable == 1'b1) begin
          if (din_valid == 1'b1) begin
-               case (byte_count_int)
+               unique case (byte_count_int)
                   0: begin
                      dout_int       <= '0;
-                     byte_count_int <= 3'd2;
+                     byte_count_int <= 2'd2;
                      dout_valid_int <= 1'b0;
                      bytes_int      <= data_in;
                   end
                   1: begin
                      dout_int       <= {data_in[31:0], bytes_int[15:0]};
-                     byte_count_int <= 3'd0;
+                     byte_count_int <= 2'd0;
                      dout_valid_int <= 1'b1;
                      bytes_int      <= '0;
                   end
                   2: begin
                      dout_int       <= {data_in[15:0], bytes_int[31:0]};
-                     byte_count_int <= 3'd1;
+                     byte_count_int <= 2'd1;
                      dout_valid_int <= 1'b1;
                      bytes_int      <= {16'd0, data_in[31:16]};
+                  end
+                  default: begin
+                     // 3: not reached, the count runs 2, 1, 0
                   end
                endcase
          end else begin

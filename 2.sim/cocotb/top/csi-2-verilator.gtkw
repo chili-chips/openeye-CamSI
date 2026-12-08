@@ -13,8 +13,8 @@
 [treeopen] .
 [treeopen] .top.
 [treeopen] .top.u_csi_rx_top.
-[treeopen] .top.u_csi_rx_top.lane[0].
-[treeopen] .top.u_csi_rx_top.lane[0].u_phy_dat.
+[treeopen] .top.u_csi_rx_top.g_lane[0].
+[treeopen] .top.u_csi_rx_top.g_lane[0].u_phy_dat.
 [sst_width] 305
 [signals_width] 302
 [sst_expanded] 1
@@ -137,12 +137,12 @@ top.u_csi_rx_top.u_depacket.valid_packet
 top.u_csi_rx_top.u_depacket.sync_seq
 top.u_csi_rx_top.u_depacket.sync_wait
 @200
--top/u_csi_rx_top/lane[0]/u_phy_dat
+-top/u_csi_rx_top/g_lane[0]/u_phy_dat
 @28
-top.u_csi_rx_top.lane[0].u_phy_dat.dphy_hs[1:0]
-top.u_csi_rx_top.lane[0].u_phy_dat.in_se
-top.u_csi_rx_top.lane[0].u_phy_dat.in_delayed
+top.u_csi_rx_top.g_lane[0].u_phy_dat.dphy_hs[1:0]
+top.u_csi_rx_top.g_lane[0].u_phy_dat.in_se
+top.u_csi_rx_top.g_lane[0].u_phy_dat.in_delayed
 @22
-top.u_csi_rx_top.lane[0].u_phy_dat.serdes_out[7:0]
+top.u_csi_rx_top.g_lane[0].u_phy_dat.serdes_out[7:0]
 [pattern_trace] 1
 [pattern_trace] 0

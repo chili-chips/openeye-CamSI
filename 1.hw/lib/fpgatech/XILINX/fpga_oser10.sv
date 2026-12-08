@@ -87,12 +87,12 @@ assign #(0.1) q = clk_ser ? SHIFT[0] : SHIFT[1];
       .TBYTE_SRC("FALSE"),    // Tristate byte source (FALSE, TRUE)
       .TRISTATE_WIDTH(1)      // 3-state converter width (1,4)
    ) master_oserdese (
-      .OFB      (),           //o:
-      .SHIFTOUT1(),           //o:
-      .SHIFTOUT2(),           //o:
-      .TBYTEOUT (),           //o:
-      .TFB      (),           //o:
-      .TQ       (),           //o:
+      .OFB      (  /*LINT:OK*/),  //o: no feedback to an ISERDES
+      .SHIFTOUT1(  /*LINT:OK*/),  //o: no width expansion out
+      .SHIFTOUT2(  /*LINT:OK*/),  //o: no width expansion out
+      .TBYTEOUT (  /*LINT:OK*/),  //o: no 3-state
+      .TFB      (  /*LINT:OK*/),  //o: no 3-state
+      .TQ       (  /*LINT:OK*/),  //o: no 3-state
 
       .OQ     (q),            //o: Data path output
       .CLK    (clk_ser),      //i: High speed clock
@@ -136,15 +136,15 @@ assign #(0.1) q = clk_ser ? SHIFT[0] : SHIFT[1];
       .TBYTE_SRC("FALSE"),    // Tristate byte source (FALSE, TRUE)
       .TRISTATE_WIDTH(1)      // 3-state converter width (1,4)
    ) slave_oserdese (
-      .OFB    (),             //o:
-      .OQ     (),             //o:
+      .OFB    (  /*LINT:OK*/),  //o: no feedback to an ISERDES
+      .OQ     (  /*LINT:OK*/),  //o: the master drives the pad
 
      //SHIFTOUT1 / SHIFTOUT2: 1-bit (each) output: Data output expansion (1-bit each)
       .SHIFTOUT1(shift1),     //o:
       .SHIFTOUT2(shift2),     //o:
-      .TBYTEOUT (),           //o:
-      .TFB      (),           //o:
-      .TQ       (),           //o:
+      .TBYTEOUT (  /*LINT:OK*/),  //o: no 3-state
+      .TFB      (  /*LINT:OK*/),  //o: no 3-state
+      .TQ       (  /*LINT:OK*/),  //o: no 3-state
                      
       .CLK(clk_ser),          // 1-bit input: High speed clock
       .CLKDIV(clk_par),       // 1-bit input: Divided clock

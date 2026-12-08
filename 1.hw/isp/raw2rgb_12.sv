@@ -45,8 +45,8 @@
 module raw2rgb_12 
   import top_pkg::*;
 #(
-   parameter LINE_LENGTH = 640, // number of data entries per line
-   parameter RGB_WIDTH   = 24   // width of RGB data (24-bit)
+   parameter int LINE_LENGTH = 640, // number of data entries per line
+   parameter int RGB_WIDTH   = 24   // width of RGB data (24-bit)
 )(
    input  logic           clk,  // byte_clock      
    input  logic           rst,
@@ -60,7 +60,7 @@ module raw2rgb_12
       [RGB_WIDTH-1:0]     rgb_out
 );
 
-   localparam CNT_WIDTH = $clog2(LINE_LENGTH);
+   localparam int CNT_WIDTH = $clog2(LINE_LENGTH);
    typedef logic [CNT_WIDTH-1:0] cnt_t;
    
 //---------------------------------------------
@@ -94,15 +94,17 @@ module raw2rgb_12
    
    logic [3:0] wen;
    
-   // Definition of arrays to store 2 lines of data
+   // Definition of arrays to store 4 lines of data. LINE_LENGTH+1 entries:
+   // the read of the next pixel (read_count_nxt) at the end of a line
+   // reaches entry LINE_LENGTH
    //  1) Vivado 'ram_style' synth attributes: 
    //       block, distributed, registers, ultra, mixed, auto
    //  2) Yosys  'ram_style' synth attributes: 
    //       block, distributed
-   (* ram_style = "block" *) lane_raw_data_t line0_mem[LINE_LENGTH:0];
-   (* ram_style = "block" *) lane_raw_data_t line1_mem[LINE_LENGTH:0];
-   (* ram_style = "block" *) lane_raw_data_t line2_mem[LINE_LENGTH:0];
-   (* ram_style = "block" *) lane_raw_data_t line3_mem[LINE_LENGTH:0];
+   (* ram_style = "block" *) lane_raw_data_t line0_mem[LINE_LENGTH+1];
+   (* ram_style = "block" *) lane_raw_data_t line1_mem[LINE_LENGTH+1];
+   (* ram_style = "block" *) lane_raw_data_t line2_mem[LINE_LENGTH+1];
+   (* ram_style = "block" *) lane_raw_data_t line3_mem[LINE_LENGTH+1];
 
    always_comb begin
       for (int i=0; i<4; i++) begin
@@ -125,7 +127,7 @@ module raw2rgb_12
    cnt_t       read_count_nxt;
    assign      read_count_nxt = cnt_t'(read_count + cnt_t'(1));
      
-   logic       odd_pixel, line_end, temp_4lane;
+   logic       odd_pixel, temp_4lane;
    logic [1:0] line_not_read;
 
    always_ff @(posedge clk) begin

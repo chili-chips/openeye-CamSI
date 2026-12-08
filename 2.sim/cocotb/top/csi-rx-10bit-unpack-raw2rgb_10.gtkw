@@ -82,7 +82,6 @@ top.u_isp.u_raw2rgb.line3_green1[9:0]
 top.u_isp.u_raw2rgb.line3_red0[9:0]
 top.u_isp.u_raw2rgb.line3_red1[9:0]
 @28
-top.u_isp.u_raw2rgb.line_end
 top.u_isp.u_raw2rgb.line_not_read[1:0]
 top.u_isp.u_raw2rgb.odd_pixel
 @22

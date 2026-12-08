@@ -99,7 +99,7 @@ module csi_rx_top
 //--------------------------------
    lane_data_t deser_data;
    
-   for (genvar i=0; i<NUM_LANE; i++) begin: lane
+   for (genvar i=0; i<NUM_LANE; i++) begin: g_lane
       csi_rx_phy_dat #(
          .INVERT     (DINVERT   [i]),
          .DELAY      (DSKEW     [i])
@@ -112,7 +112,7 @@ module csi_rx_top
          .dphy_hs    (cam_dphy_dat[i]), //i[1:0]
          .deser_out  (deser_data  [i])  //o[7:0]
       );
-   end: lane
+   end: g_lane
 
 
 //--------------------------------
@@ -161,8 +161,6 @@ module csi_rx_top
 //--------------------------------
    lane_data_t csi_unpack_dat;
    logic       csi_unpack_dat_vld;
-   logic       csi_sync_seq;
-   bus2_t      debug_pkt;
 
    csi_rx_packet_handler u_depacket (
       .clock           (csi_byte_clk),       //i 
@@ -177,12 +175,12 @@ module csi_rx_top
       .payload_out     (csi_unpack_dat),     //o'lane_data_t
       .payload_valid   (csi_unpack_dat_vld), //o
                         
-      .sync_seq        (csi_sync_seq),       //o
+      .sync_seq        (  /*LINT:OK*/),      //o: debug only, not used
       .in_frame        (csi_in_frame),       //o
       .in_line         (csi_in_line),        //o
-                        
-      .ecc_out         (),                   //o
-      .debug_out       (debug_pkt)           //o[1:0]
+
+      .ecc_out         (  /*LINT:OK*/),      //o: debug only, not used
+      .debug_out       (  /*LINT:OK*/)       //o[1:0]: debug only, not used
    );
 
 //--------------------------------
@@ -215,7 +213,7 @@ module csi_rx_top
 // Misc and Debug
 //--------------------------------
 
-/*
+/* Debug aids, not built: they need csi_sync_seq back (sync_seq of u_depacket)
 //______
 // Extend the width of Start-Of-Frame pulse
    logic [2:0] sof_cnt;

@@ -72,14 +72,18 @@ module rgb2hdmi
 //--------------------------------
    logic   csi_in_line_dly, csi_in_frame_dly, csi_in_frame_dl2;   
    bus11_t csi_line_count;
+`ifdef OV2740
    bus2_t  csi_frame_count;
+`endif
    
    always_ff @(posedge csi_clk) begin 
       if (reset == 1'b1) begin         
          csi_in_line_dly  <= 1'b0;
          csi_in_frame_dly <= 1'b0;
          csi_line_count   <= '0;
+`ifdef OV2740
          csi_frame_count  <= '0;
+`endif
          
          rgb_valid       <= 1'b0;
          hdmi_reset_n    <= 1'b0;
@@ -137,12 +141,12 @@ module rgb2hdmi
      //FIFO Write side: Camera 
       .s_axis_aclk    (csi_clk),     //i
       .s_axis_tvalid  (rgb_reading), //i
-      .s_axis_tready  (),            //o
+      .s_axis_tready  (  /*LINT:OK*/), //o: a camera line cannot wait
       .s_axis_tdata   (rgb_pix),     //i[23:0] 
 
      //FIFO Read side: HDMI 
       .m_axis_aclk    (hdmi_clk),    //i
-      .m_axis_tvalid  (),            //o
+      .m_axis_tvalid  (  /*LINT:OK*/), //o: HDMI reads on every visible pixel
       .m_axis_tready  (~hdmi_blank), //i
       .m_axis_tdata   ( hdmi_pix),   //o[23:0]
 

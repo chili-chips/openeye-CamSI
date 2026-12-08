@@ -3,6 +3,7 @@
 [![GitLab:Mirror](https://badgen.net/badge/GitLab/Mirror/08C)](https://gitlab.com/chili-chips/openeye-CamSI)
 [![License:BSD-3](https://badgen.net/badge/License/BSD-3/blue)](LICENSES)
 [![REUSE](https://badgen.net/github/checks/chili-chips/openeye-CamSI/main/reuse?label=REUSE)](https://github.com/chili-chips/openeye-CamSI/actions/workflows/reuse.yml)
+[![LintCrux](https://badgen.net/github/checks/chili-chips/openeye-CamSI/main/lintcrux?label=LintCrux)](https://github.com/chili-chips/openeye-CamSI/actions/workflows/lintcrux.yml)
 
 # openEye-CamSI
 Also see our [openEye-CamSI-Ethernet](https://github.com/chili-chips-ba/openeye-CamSI-ethernet) repo.
@@ -602,7 +603,7 @@ The primary objective of this project is to open the door for open-source develo
 bash 3.build/lintcrux_build/run-lintcrux.sh                            # the findings
 bash 3.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations   # the CI gate
 ```
-The RTL still has findings, so its CI job ([`lintcrux.yml`](.github/workflows/lintcrux.yml)) runs on demand only for now. [`4.lint`](4.lint) has the older per-file Verible scripts.
+CI ([`lintcrux.yml`](.github/workflows/lintcrux.yml)) runs the gate on every push and pull request; the default configuration in [`top_pkg.sv`](1.hw/top_pkg.sv) has no findings. [`4.lint`](4.lint) has the older per-file Verible scripts.
 
 ## Community Outreach
   [2026/05/02](https://www.linkedin.com/posts/chili-chips_fpga-share-7456476683760480256-Ay5s?utm_source=share&utm_medium=member_desktop&rcm=ACoAAAJv-TcBSi_5ff0VNMrInrT-xg44YF3jnyU)

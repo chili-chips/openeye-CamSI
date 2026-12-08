@@ -8,3 +8,15 @@
 
 // The black boxes, made from the Yosys techlib: third party
 lint_off -file "*/lintcrux_build/generated/*"
+
+// An open output, an empty pin with the LINT:OK comment tag and its reason, is
+// allowed (CONTRIBUTING.md). Verilator flags every empty pin and cannot tell
+// an output from an input: run-lintcrux.sh checks that each empty pin carries
+// the tag, and slang (-Wempty-input-connection) flags an empty input
+lint_off -rule PINCONNECTEMPTY
+
+// A real finding, kept by the maintainer's decision (the one exception to the
+// rule above): the MMCM settings stay as they are. CLKOUT1/3/4_DIVIDE are
+// integer parameters given 9.975 and 7.98, so the hardware divides by 10 and
+// 8; the comments there give the real divides and frequencies
+lint_off -rule REALCVT -file "*/fpga_pll_top.sv" -match "Implicit conversion of real to integer"

@@ -99,14 +99,14 @@ module csi_rx_packet_handler
    logic [15:0] bytes_read;
    
  //___
-   function logic is_allowed_type(
-      input logic [5:0] packet_type
+   function automatic logic is_allowed_type(
+      input logic [5:0] ptype
    );
       logic result;
 
 `ifdef ICARUS
       // sorry: "inside" expressions not supported yet.
-      case (packet_type)
+      case (ptype)
          /*SYNC*/ 
          6'h00, 6'h01, 6'h02, 6'h03,
 
@@ -123,7 +123,7 @@ module csi_rx_packet_handler
 `else
       result = 1'b0;
 
-      if (packet_type inside {
+      if (ptype inside {
          /*SYNC*/ 
          6'h00, 6'h01, 6'h02, 6'h03,
 
@@ -241,10 +241,10 @@ module csi_rx_packet_handler
 
             LONG_READ: begin// Rx long packet
                // FIXME: adapt for 4-lane and 1-lane cases
-               if (   (bytes_read < (packet_len_q - 16'd1 * NUM_LANE)) 
+               if (   (bytes_read < (packet_len_q - 16'(NUM_LANE)))
                    && (bytes_read < 16'd8192)
                ) begin
-                  bytes_read <= bytes_read + 16'd1 * NUM_LANE;
+                  bytes_read <= bytes_read + 16'(NUM_LANE);
                end
                else begin
                   state <= DONE;

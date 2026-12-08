@@ -60,9 +60,9 @@
 //`undef HDMI2VGA
 
 //----------------Select monitor resolution
-`define HDMI_720p60
-//`define HDMI_1080p30
-//`define HDMI_1080p60 /*Artix-7 nominally cannot do this, but we push it*/ 
+`define HDMI_720P60
+//`define HDMI_1080P30
+//`define HDMI_1080P60 /*Artix-7 nominally cannot do this, but we push it*/
 
 
 package top_pkg;
@@ -93,23 +93,23 @@ package top_pkg;
 // Chip-specific
 //-----------------------------------------------------------
 
-   localparam FPGA_DEV     = "7SERIES";
-   localparam DPHY_TERM_EN = "TRUE";
+   localparam string FPGA_DEV     = "7SERIES";
+   localparam string DPHY_TERM_EN = "TRUE";
    
 
 //----------------------------------------
 // speed-up for sim
 //----------------------------------------
 `ifdef SIM_ONLY
-   localparam NUM_CLK_FOR_400kHZ = 20;
-   localparam NUM_CLK_FOR_1HZ    = 100; 
+   localparam int NUM_CLK_FOR_400KHZ = 20;
+   localparam int NUM_CLK_FOR_1HZ    = 100;
 `else
-   localparam NUM_CLK_FOR_400kHZ = 250;
-   localparam NUM_CLK_FOR_1HZ    = 200_000;
+   localparam int NUM_CLK_FOR_400KHZ = 250;
+   localparam int NUM_CLK_FOR_1HZ    = 200_000;
    // (400kHz / 1 Hz) * 50% duty cycle ==> (400_000 / 1) * 0.5 = 200_000
 `endif
 
-   typedef logic[$clog2(NUM_CLK_FOR_400kHZ) -1:0] cnt_400khz_t;
+   typedef logic[$clog2(NUM_CLK_FOR_400KHZ) -1:0] cnt_400khz_t;
    typedef logic[$clog2(NUM_CLK_FOR_1HZ)    -1:0] cnt_1hz_t;
 
    
@@ -141,9 +141,9 @@ package top_pkg;
    localparam bus7_t I2C_SLAVE_ADDR = 7'd26;
    localparam int    NUM_REGISTERS  = 58;
 
-   `ifdef HDMI_720p60
+   `ifdef HDMI_720P60
       localparam string I2C_INIT_MEM_FILE = "i2c_init_IMX283_720p.mem";
-   `else //HDMI_1080p60
+   `else //HDMI_1080P60
       localparam string I2C_INIT_MEM_FILE = "i2c_init_IMX283_1080p.mem";
    `endif
 
@@ -166,18 +166,19 @@ package top_pkg;
 // number of CSI lanes
 //----------------------------------------
 `ifdef MIPI_4_LANE
-   localparam                       NUM_LANE = 4; 
+   localparam int                   NUM_LANE = 4;
    localparam bit    [NUM_LANE-1:0] DINVERT  = 4'b0001; // based on Trenz board, adjust as needed
    localparam bus5_t [NUM_LANE-1:0] DSKEW    = {5'd1, 5'd1, 5'd1, 5'd1};
 
 // - - - - - - - - - - - - - - - - - - - -
 `elsif MIPI_2_LANE
-   localparam                       NUM_LANE = 2;
+   localparam int                   NUM_LANE = 2;
 
    `ifdef PUZHI
       localparam bit    [NUM_LANE-1:0] DINVERT  = 2'b00; // based on Puzhi board
    `else
-      localparam bit    [NUM_LANE-1:0] DINVERT  = 2'b10; // based on Trenz board, adjust as needed (CMOS IMX219 on CRUVI A -> 2'b01 or on CRUVI C -> 2'b10)
+      // based on Trenz board, adjust as needed (CMOS IMX219 on CRUVI A -> 2'b01 or on CRUVI C -> 2'b10)
+      localparam bit    [NUM_LANE-1:0] DINVERT  = 2'b10;
    `endif 
    
    `ifdef OV2740
@@ -190,7 +191,7 @@ package top_pkg;
 // - - - - - - - - - - - - - - - - - - - -
 // MIPI_1_LANE is default
 `else 
-   localparam                       NUM_LANE = 1; 
+   localparam int                   NUM_LANE = 1;
    localparam bit    [NUM_LANE-1:0] DINVERT  = 1'b0; // based on Trenz board, adjust as needed
    localparam bus5_t [NUM_LANE-1:0] DSKEW    = 5'd3;
 `endif

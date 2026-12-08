@@ -138,17 +138,17 @@ module hdmi_backend
           end      
 
           // Blank when outside the visible screen          
-          blank <= (vcount < VSYNC_START) 
-                  | (vcount >= VSYNC_END) 
-                  | (hcount < HSYNC_START) 
-                  | (hcount >= HSYNC_END);
+          blank <= (vcount < 11'(VSYNC_START))
+                  | (vcount >= 11'(VSYNC_END))
+                  | (hcount < 12'(HSYNC_START))
+                  | (hcount >= 12'(HSYNC_END));
                   
-          hdmi_frame <= (vcount > VSYNC_END + 2);
+          hdmi_frame <= (vcount > 11'(VSYNC_END + 2));
           
       `else
           // Horizontal Sync
           //if (hcount == 12'd0) begin 
-          if (   (hcount >= 12'(HSYNC_START)) 
+          if (   (hcount >= 12'(HSYNC_START))
               && (hcount <  12'(HSYNC_END))
           ) begin
              hsync <=  HSYNC_POLARITY;
@@ -205,7 +205,7 @@ module hdmi_backend
        tdms_pix[0].d = pix.B;
     end: _comb
    
-    for (genvar i=0; i<3; i++) begin: _tdms_sdat
+    for (genvar i=0; i<3; i++) begin: g_tdms_sdat
        hdmi_tdms_enc u_tmds (
           .clk     (clk_pix),
           .blank   (blank),
@@ -226,7 +226,7 @@ module hdmi_backend
           .o       (hdmi_dat_p[i]),
           .ob      (hdmi_dat_n[i])
        );
-    end: _tdms_sdat
+    end: g_tdms_sdat
 
 //-----------------------------------------------------------
 // TDMS clock generator

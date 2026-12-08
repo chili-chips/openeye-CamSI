@@ -42,7 +42,7 @@
 //========================================================================
 
 module csi_rx_phy_dat #(
-   parameter          INVERT = 1'b0,// 1 to invert (if pairs are swapped on board)
+   parameter bit      INVERT = 1'b0,// 1 to invert (if pairs are swapped on board)
    parameter bit[4:0] DELAY  = 5'd3 // IDELAY delay value for skew compensation
 )(
    input  logic       reset,      // async reset, sync'd internally to byte clock
@@ -91,7 +91,7 @@ module csi_rx_phy_dat #(
       .INC         (1'b0),       //i: Increment / Decrement tap delay input 
       .IDATAIN     (in_se),      //i: Data input from the I/O           
       .CNTVALUEIN  (5'(DELAY)),  //i[4:0]: Counter value input
-      .CNTVALUEOUT (),           //o[4:0]: Counter value output     
+      .CNTVALUEOUT (  /*LINT:OK*/), //o[4:0]: Counter value output: the delay is fixed
       .CINVCTRL    (1'b0),       //i: Dynamic clock inversion input       
       .LD          (1'b1),       //i: VAR_LOAD mode, load value of CNTVALUEIN
       .LDPIPEEN    (1'b0),       //i: Enable PIPELINE register to load data input
@@ -192,10 +192,10 @@ module csi_rx_phy_dat #(
       // Data width expansion ports
       .SHIFTIN1          (1'b0),       //i 
       .SHIFTIN2          (1'b0),       //i
-      .SHIFTOUT1         (),           //o
-      .SHIFTOUT2         (),           //o
+      .SHIFTOUT1         (  /*LINT:OK*/), //o: no width expansion
+      .SHIFTOUT2         (  /*LINT:OK*/), //o: no width expansion
 
-      .O()                             //o: Combinatorial output
+      .O                 (  /*LINT:OK*/)  //o: Combinatorial output: only Q1-Q8 are used
    );
 `endif //ISERDES_SIM_MODEL
    

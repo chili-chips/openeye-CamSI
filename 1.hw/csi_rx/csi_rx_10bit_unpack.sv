@@ -71,7 +71,7 @@ module csi_rx_10bit_unpack
    logic dout_valid_up;
 
    // Unpack CSI packed 10-bit to 4 sequential 10-bit pixels
-   function logic [39:0] mipi10_unpack(input logic [39:0] packed_data);
+   function automatic logic [39:0] mipi10_unpack(input logic [39:0] packed_data);
       logic [39:0] result;
       result[9:0]   = {packed_data[7:0],   packed_data[33:32]};
       result[19:10] = {packed_data[15:8],  packed_data[35:34]};
@@ -88,7 +88,7 @@ module csi_rx_10bit_unpack
       end else if (enable == 1'b1) begin
          if (din_valid == 1'b1) begin
                // Behaviour is based on the number of bytes in the buffer
-               case (byte_count_int)
+               unique case (byte_count_int)
                   0: begin
                      dout_int       <= '0;
                      byte_count_int <= 3'd4;
@@ -119,6 +119,9 @@ module csi_rx_10bit_unpack
                      byte_count_int <= 3'd3;
                      dout_valid_int <= 1'd1;
                      bytes_int      <= {8'd0, data_in[31:8]};  
+                  end
+                  default: begin
+                     // 5..7: not reached, the count runs 4, 3, 2, 1, 0
                   end
                endcase
          end else begin

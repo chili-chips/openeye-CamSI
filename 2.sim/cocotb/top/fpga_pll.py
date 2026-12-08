@@ -18,7 +18,7 @@ class fpga_pll():
             self.start_up_time = 3595   # ns
             self.lock_time = 9258.75    # ns
             p = dut.u_clkrst_gen.u_pll_top
-            self.clk0 = p.uclk_out0
+            self.clk0 = None            # CLKOUT0 is not used by the design
             self.clk2 = p.uclk_out1
             self.lock = p.pll_lock
 
@@ -50,5 +50,6 @@ class fpga_pll():
 
     async def pll_clks(self):
         await Timer(self.start_up_time, units='ns')
-        cocotb.start_soon(Clock(self.clk0, self.clk0_period, units="ns").start())
+        if self.clk0 is not None:
+            cocotb.start_soon(Clock(self.clk0, self.clk0_period, units="ns").start())
         cocotb.start_soon(Clock(self.clk2, self.clk2_period, units="ns").start())

@@ -43,8 +43,8 @@ module isp_top
   import top_pkg::*;
   import hdmi_pkg::*;
 #(
-   parameter LINE_LENGTH = 640, // number of data entries per line
-   parameter RGB_WIDTH   = 24   // width of RGB data (24-bit)
+   parameter int LINE_LENGTH = 640, // number of data entries per line
+   parameter int RGB_WIDTH   = 24   // width of RGB data (24-bit)
 )(
    input  logic            clk, // byte_clock      
    input  logic            rst,
@@ -71,7 +71,7 @@ module isp_top
 `endif
      
   #(
-      .LINE_LENGTH (HSCREEN/NUM_LANE), // number of data entries per line
+      .LINE_LENGTH (LINE_LENGTH),      // number of data entries per line
       .RGB_WIDTH   (RGB_WIDTH)         // width of RGB data (24-bit)
    )
    u_raw2rgb (

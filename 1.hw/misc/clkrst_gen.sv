@@ -106,7 +106,7 @@ module clkrst_gen
          strobe_400kHz <= 1'b0;
       end 
       else begin
-         if (cnt_400khz == cnt_400khz_t'(NUM_CLK_FOR_400kHZ-1)) begin
+         if (cnt_400khz == cnt_400khz_t'(NUM_CLK_FOR_400KHZ-1)) begin
             cnt_400khz    <= '0;
             strobe_400kHz <= 1'b1;
          end 
@@ -164,7 +164,7 @@ module clkrst_gen
 // Xilinx-specific IDELAY controller
 //--------------------------------
    IDELAYCTRL u_idelayctrl (
-      .RDY    (),        //o Not used, thus connected to nothing
+      .RDY    (  /*LINT:OK*/),  //o Not used, thus connected to nothing
       .REFCLK (clk_200), //i Reference clock input
       .RST    (srst0)    //i Reset input
    );

@@ -88,7 +88,7 @@ glbl glbl();
 // Clock and reset gen
 //--------------------------------
    logic reset, i2c_areset_n;   
-   logic clk_100, clk_180, clk_200, clk_1hz, strobe_400kHz;
+   logic clk_100, clk_200, clk_1hz, strobe_400kHz;
 
    clkrst_gen u_clkrst_gen (
       .reset_ext     (areset),        //i
@@ -96,6 +96,8 @@ glbl glbl();
                                        
       .clk_100       (clk_100),       //o: 100MHz 
       .clk_200       (clk_200),       //o: 200MHz
+      .clk_125       (  /*LINT:OK*/), //o: 125MHz, for Ethernet: not used yet
+      .clk_125_90    (  /*LINT:OK*/), //o: 125MHz, phase 90, for Ethernet: not used yet
       .clk_1hz       (clk_1hz),       //o: 1Hz
       .strobe_400kHz (strobe_400kHz), //o: pulse1 at 400kHz
 
@@ -107,11 +109,9 @@ glbl glbl();
 //--------------------------------
 // I2C Master
 //--------------------------------
-   bus8_t debug_i2c;
-
    i2c_top  #(
-      .I2C_SLAVE_ADDR (top_pkg::I2C_SLAVE_ADDR),
-      .NUM_REGISTERS  (top_pkg::NUM_REGISTERS)
+      .SLAVE_ADDR (I2C_SLAVE_ADDR),
+      .NUM_REGS   (NUM_REGISTERS)
    ) u_i2c  (
      //clocks and resets
       .clk           (clk_100),       //i
@@ -123,7 +123,7 @@ glbl glbl();
       .i2c_sda       (i2c_sda),       //io
 
      //Misc/Debug
-      .debug_pins    (debug_i2c)      //o[7:0]
+      .debug_pins    (  /*LINT:OK*/)  //o[7:0]: debug, not on the pins
    );
 
 //--------------------------------
@@ -133,8 +133,6 @@ glbl glbl();
    lane_raw_data_t csi_word_data;
    logic           csi_word_valid;
    logic           csi_in_line, csi_in_frame;   
-
-   bus8_t         debug_csi;
     
    csi_rx_top u_csi_rx_top (
       .ref_clock              (clk_200),        //i 
@@ -154,7 +152,7 @@ glbl glbl();
       .csi_in_frame           (csi_in_frame),   //o
 
      //Misc/Debug
-      .debug_pins             (debug_csi)       //o[7:0]
+      .debug_pins             (  /*LINT:OK*/)   //o[7:0]: debug, not on the pins
    );
       
 //--------------------------------
@@ -188,7 +186,6 @@ glbl glbl();
    logic hdmi_blank;
    logic hdmi_reset_n;
    pix_t hdmi_pix;
-   bus4_t debug_fifo;
 
    rgb2hdmi u_rgb2hdmi (
      //from/to CSI and RGB block
@@ -210,15 +207,13 @@ glbl glbl();
       .hdmi_reset_n (hdmi_reset_n),   //o
       .hdmi_pix     (hdmi_pix),       //o'pix_t 
 
-      .debug_fifo   (debug_fifo)      //o'bus4_t
+      .debug_fifo   (  /*LINT:OK*/)   //o'bus4_t: debug, not on the pins
    );
 
 //--------------------------------
 // HDMI backend
 //--------------------------------
    logic hdmi_hsync, hdmi_vsync;
-   bus12_t x;
-   bus11_t y;
 
    hdmi_top u_hdmi_top(
       .clk_ext      (clk_100),      //i 
@@ -241,8 +236,8 @@ glbl glbl();
       .hdmi_dat_p   (hdmi_dat_p),   //o'bus3_t
       .hdmi_dat_n   (hdmi_dat_n),   //o'bus3_t
 
-      .x            (x),            //o'bus12_t
-      .y            (y)             //o'bus11_t
+      .x            (  /*LINT:OK*/),  //o'bus12_t: pixel X, for a pattern generator
+      .y            (  /*LINT:OK*/)   //o'bus11_t: pixel Y, for a pattern generator
    );
    
 
@@ -253,14 +248,16 @@ glbl glbl();
    assign led[1] = clk_1hz;
    assign led[2] = csi_in_frame; 
 
-//   assign debug_pins = { 
+//   (debug_csi: connect u_csi_rx_top.debug_pins to a net first)
+//   assign debug_pins = {
 //       hdmi_blank, 
 //       rgb_reading, 
 //       hdmi_reset_n, 
 //       debug_csi[2:0]
 //   };
 
-assign debug_pins = {hdmi_reset_n, hdmi_hsync, hdmi_vsync, hdmi_frame, rgb_reading,  hdmi_blank, csi_in_line, csi_in_frame};
+   assign debug_pins = {hdmi_reset_n, hdmi_hsync, hdmi_vsync, hdmi_frame,
+                        rgb_reading,  hdmi_blank, csi_in_line, csi_in_frame};
 
 endmodule: top
 

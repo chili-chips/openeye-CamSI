@@ -53,18 +53,15 @@ module fpga_pll_top (
 
    logic pll_lock;
    logic clkfb;
-   logic uclk_out0;
    logic uclk_out1;
    logic uclk_out2;
    logic uclk_out3;
    logic uclk_out4;
-   logic uclk_out5;
    
 `ifdef COCOTB_SIM
    // PLL outputs driven from cocotb
    initial begin
       pll_lock  = 1'b0;
-      uclk_out0 = 'x;
       uclk_out1 = 'x;
    end
 
@@ -88,10 +85,10 @@ module fpga_pll_top (
      //CLKOUT0_DIVIDE - CLKOUT6_DIVIDE: Divide amount for each CLKOUT (1-128)
       .CLKOUT0_DIVIDE_F(4.5),   // Divide amount for CLKOUT0 (1.000-128.000)
 
-      .CLKOUT1_DIVIDE(9.975), // 100 MHz
+      .CLKOUT1_DIVIDE(9.975), // 100 MHz; an integer parameter: the MMCM divides by 10, 99.75 MHz
       .CLKOUT2_DIVIDE(5),     // 199.5 MHz     
-      .CLKOUT3_DIVIDE(7.98),  // 125 MHz
-      .CLKOUT4_DIVIDE(7.98),  // 125 MHz
+      .CLKOUT3_DIVIDE(7.98),  // 125 MHz; an integer parameter: the MMCM divides by 8, 124.6875 MHz
+      .CLKOUT4_DIVIDE(7.98),  // 125 MHz; an integer parameter: the MMCM divides by 8, 124.6875 MHz
       .CLKOUT5_DIVIDE(1),
       .CLKOUT6_DIVIDE(1),
 
@@ -120,28 +117,28 @@ module fpga_pll_top (
       .STARTUP_WAIT("FALSE")     // Delays DONE until MMCM is locked (FALSE, TRUE)
    ) 
    uMMCME2_BASE (
-      .CLKOUT0   (uclk_out0),    //o: CLKOUT0
-      .CLKOUT0B  (),             //o
+      .CLKOUT0   (  /*LINT:OK*/),  //o: CLKOUT0: not used
+      .CLKOUT0B  (  /*LINT:OK*/),  //o: not used
 
       .CLKOUT1   (uclk_out1),    //o
-      .CLKOUT1B  (),             //o
+      .CLKOUT1B  (  /*LINT:OK*/),  //o: not used
 
       .CLKOUT2   (uclk_out2),    //o: CLKOUT2
-      .CLKOUT2B  (),             //o
+      .CLKOUT2B  (  /*LINT:OK*/),  //o: not used
 
       .CLKOUT3   (uclk_out3),     //o 
-      .CLKOUT3B  (),             //o 
+      .CLKOUT3B  (  /*LINT:OK*/),  //o: not used
 
       .CLKOUT4   (uclk_out4),     //o                
-      .CLKOUT5   (uclk_out5),     //o 
-      .CLKOUT6   (),             //o 
+      .CLKOUT5   (  /*LINT:OK*/),  //o: not used
+      .CLKOUT6   (  /*LINT:OK*/),  //o: not used
 
       .CLKFBOUT  (clkfb),        //o: Feedback clock
       .LOCKED    (pll_lock),     //o: LOCK
 
       .CLKIN1    (clk_in),       //i: Clock
       .CLKFBIN   (clkfb),        //i: Feedback clock
-      .CLKFBOUTB (),             //o
+      .CLKFBOUTB (  /*LINT:OK*/),  //o: not used
 
       .PWRDWN    (1'b0),         //i
       .RST       (1'b0)          //i

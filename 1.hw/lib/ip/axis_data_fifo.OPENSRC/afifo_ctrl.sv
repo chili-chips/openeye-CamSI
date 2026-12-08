@@ -25,8 +25,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 module afifo_ctrl #(
-   parameter  DW = 8,
-              AW = 8
+   parameter int AW = 8
 )(
 
 // Write side 

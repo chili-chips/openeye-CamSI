@@ -30,7 +30,7 @@ lint_file() {
     # Run Verible linter and save output to the result file
 
     verible-verilog-lint "$file" \
-    --rules=-no-trailing-spaces,+line-length=length:120 \
+    --rules='-no-trailing-spaces,+line-length=length:120,+parameter-name-style=parameter_style:ALL_CAPS;localparam_style:ALL_CAPS' \
     > "$result_file" 2>&1
     
     # Check if the result file was created and display it in the console

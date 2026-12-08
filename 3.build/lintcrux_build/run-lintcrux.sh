@@ -9,8 +9,12 @@
 #   verilator  Verilator --lint-only -Wall, with the waivers in lintcrux.vlt
 #   verible    Verible with the rules of 4.lint/lint_run.sh (lintcrux.verible,
 #              copied to 1.hw/.rules.verible_lint, which Verible finds)
-#   slang      slang elaboration: strict IEEE 1800
+#   slang      slang elaboration: strict IEEE 1800, and an empty input pin
 #   svlint     the functional rules in .svlint.toml, no style rules
+#
+# Before them, this script checks that each empty pin, .PIN (), is tagged
+# .PIN (  /*LINT:OK*/) (an open output, CONTRIBUTING.md): Verilator's
+# PINCONNECTEMPTY is waived, as it cannot tell an output from an input.
 #
 # What is linted: the project openeye-CamSI.lintcrux at the repository root,
 # the files of 1.hw/top.filelist (top, as Vivado and openXC7 build it), with
@@ -31,7 +35,8 @@
 # Exit status is lintcrux's: 0 clean or no gate failed, 1 findings with
 # --exit-code, 2 new findings with --fail-on-new-violations, 3 the run failed
 # (an engine missing or broken, or the sourceFiles of openeye-CamSI.lintcrux
-# not those of top.filelist: never a clean result), 64 a usage error.
+# not those of top.filelist: never a clean result), 4 an empty pin without
+# the tag (this script's check, before lintcrux runs), 64 a usage error.
 #
 # Tools: LINTCRUX (default lintcrux, the free open-core CLI), VERILATOR,
 # VERIBLE (verible-verilog-lint), SLANG, SVLINT, YOSYS_CONFIG (for the
@@ -88,6 +93,17 @@ if [ "$want" != "$have" ]; then
   exit 3
 fi
 
+# ---- open pins: each empty pin carries the /*LINT:OK*/ tag --------------------
+# a pin with only blanks or one comment in its parentheses, other than the tag
+untagged=$(cd "$REPO" && grep -nE '\.[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\([[:space:]]*(/\*[^*]*\*/[[:space:]]*)?\)' $want |
+  grep -v '(  /\*LINT:OK\*/)') || true
+if [ -n "$untagged" ]; then
+  echo "run-lintcrux.sh: empty pins without the tag: an open output is" \
+    ".PIN (  /*LINT:OK*/),  // why; tie an unused input off (CONTRIBUTING.md):" >&2
+  echo "$untagged" >&2
+  exit 4
+fi
+
 rm -rf "$GEN"
 mkdir -p "$GEN/bin"
 # Verible finds the .rules.verible_lint nearest to each file: the rules for
@@ -111,11 +127,14 @@ printf '%s\n' -explicit-parameter-storage-type -line-length -module-filename \
 # its waivers (lintcrux.slang.toml), which the project file cannot name.
 # --single-unit: all files in one compilation unit, as Vivado and Verilator
 # read them, so the `define lines of top_pkg.sv reach every file (by default
-# slang gives each file its own macros and lints another configuration)
+# slang gives each file its own macros and lints another configuration).
+# -Wempty-input-connection: an input pin left empty, which Verilator's waived
+# PINCONNECTEMPTY no longer reports
 cat > "$GEN/bin/slang" <<EOF
 #!/bin/sh
 [ "\$1" = --version ] && exec "$SLANG" "\$@"
-exec "$SLANG" --single-unit --diag-abs-paths --waiver-file "$HERE/lintcrux.slang.toml" "\$@"
+exec "$SLANG" --single-unit --diag-abs-paths -Wempty-input-connection \
+  --waiver-file "$HERE/lintcrux.slang.toml" "\$@"
 EOF
 chmod +x "$GEN/bin/slang"
 # Verilator's waiver file by its absolute path: a relative one is looked up

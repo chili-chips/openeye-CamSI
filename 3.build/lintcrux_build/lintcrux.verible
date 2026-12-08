@@ -2,6 +2,9 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Verible rules of run-lintcrux.sh, as 4.lint/lint_run.sh runs Verible
+# Verible rules of run-lintcrux.sh, as 4.lint/lint_run.sh runs Verible.
+# Parameters and localparams in UPPER case (CONTRIBUTING.md); Verible's
+# default wants CamelCase localparams.
 -no-trailing-spaces
 +line-length=length:120
++parameter-name-style=parameter_style:ALL_CAPS;localparam_style:ALL_CAPS

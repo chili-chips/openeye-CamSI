@@ -23,7 +23,7 @@ top.u_i2c.strobe_400kHz
 @200
 -top/u_i2c
 @420
-top.u_i2c.I2C_SLAVE_ADDR
+top.u_i2c.SLAVE_ADDR
 @22
 top.u_i2c.i2c_data_in[7:0]
 top.u_i2c.i2c_reg_addr[15:0]

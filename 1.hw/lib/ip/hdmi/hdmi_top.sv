@@ -146,7 +146,7 @@ module hdmi_top
     hdmi_backend u_hdmi_backend ( 
        .clk_ext      (clk_ext),      //i
        .clk_pix      (clk_pix),      //o 
-       .srst_n       (),             //o
+       .srst_n       (  /*LINT:OK*/),  //o: used inside the backend only
                                 
        //current X and Y position of the pixel
        .hcount       (x),            //o'bus11_t 

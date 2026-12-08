@@ -57,7 +57,7 @@ package hdmi_pkg;
 //-----------------------------
 // 1280x720Px60Hz
 //-----------------------------
-`ifdef HDMI_720p60
+`ifdef HDMI_720P60
    `ifdef OV2740
        localparam int HFRAME         = 1362; // complete frame X //1650 //1456 //1500 //1362
        localparam int HSCREEN        = 1280; // visible X
@@ -109,7 +109,7 @@ package hdmi_pkg;
 //-----------------------------
 // 1920x1080Px30Hz CVT-RBv2
 //-----------------------------
-`elsif HDMI_1080p30
+`elsif HDMI_1080P30
    localparam int HFRAME         = 2065;  // complete frame X
    localparam int HSCREEN        = 1920;  // visible X
    localparam int HSYNC_START    = HSCREEN;

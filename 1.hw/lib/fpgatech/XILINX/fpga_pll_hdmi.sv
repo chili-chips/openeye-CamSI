@@ -77,7 +77,7 @@ initial begin
     uclk_pix5 = 'x;
 end
 `else
-`ifdef HDMI_1080p60
+`ifdef HDMI_1080P60
 //-----------------------------
 // 1920x1080Px60Hz CVT-RBv2. BEWARE: Artix-7 cannot go this speed
 //-----------------------------
@@ -128,7 +128,7 @@ end
        .CLKFBIN(clkfb)            // 1-bit input: Feedback clock
     );
 
-`elsif HDMI_1080p30
+`elsif HDMI_1080P30
 //-----------------------------
 // 1920x1080Px30Hz
 //-----------------------------
@@ -224,27 +224,27 @@ end
         ) 
         u_MMCME2_BASE (
            .CLKOUT0   (uclk_pix5),    //o: CLKOUT0
-           .CLKOUT0B  (),             //o
+           .CLKOUT0B  (  /*LINT:OK*/),  //o: not used
     
-           .CLKOUT1   (),             //o
-           .CLKOUT1B  (),             //o
+           .CLKOUT1   (  /*LINT:OK*/),  //o: not used
+           .CLKOUT1B  (  /*LINT:OK*/),  //o: not used
     
            .CLKOUT2   (uclk_pix),     //o: CLKOUT2
-           .CLKOUT2B  (),             //o
+           .CLKOUT2B  (  /*LINT:OK*/),  //o: not used
     
-           .CLKOUT3   (),             //o 
-           .CLKOUT3B  (),             //o 
+           .CLKOUT3   (  /*LINT:OK*/),  //o: not used
+           .CLKOUT3B  (  /*LINT:OK*/),  //o: not used
     
-           .CLKOUT4   (),             //o                
-           .CLKOUT5   (),             //o 
-           .CLKOUT6   (),             //o 
+           .CLKOUT4   (  /*LINT:OK*/),  //o: not used
+           .CLKOUT5   (  /*LINT:OK*/),  //o: not used
+           .CLKOUT6   (  /*LINT:OK*/),  //o: not used
     
            .CLKFBOUT  (clkfb),        //o: Feedback clock
            .LOCKED    (pll_lock),     //o: LOCK
     
            .CLKIN1    (clk_ext),      //i: Clock
            .CLKFBIN   (clkfb),        //i: Feedback clock
-           .CLKFBOUTB (),             //o
+           .CLKFBOUTB (  /*LINT:OK*/),  //o: not used
     
            .PWRDWN    (1'b0),         //i
            .RST       (1'b0)          //i
@@ -290,27 +290,27 @@ end
         ) 
         u_MMCME2_BASE (
            .CLKOUT0   (uclk_pix5),    //o: CLKOUT0
-           .CLKOUT0B  (),             //o
+           .CLKOUT0B  (  /*LINT:OK*/),  //o: not used
     
-           .CLKOUT1   (),             //o
-           .CLKOUT1B  (),             //o
+           .CLKOUT1   (  /*LINT:OK*/),  //o: not used
+           .CLKOUT1B  (  /*LINT:OK*/),  //o: not used
     
            .CLKOUT2   (uclk_pix),     //o: CLKOUT2
-           .CLKOUT2B  (),             //o
+           .CLKOUT2B  (  /*LINT:OK*/),  //o: not used
     
-           .CLKOUT3   (),             //o 
-           .CLKOUT3B  (),             //o 
+           .CLKOUT3   (  /*LINT:OK*/),  //o: not used
+           .CLKOUT3B  (  /*LINT:OK*/),  //o: not used
     
-           .CLKOUT4   (),             //o                
-           .CLKOUT5   (),             //o 
-           .CLKOUT6   (),             //o 
+           .CLKOUT4   (  /*LINT:OK*/),  //o: not used
+           .CLKOUT5   (  /*LINT:OK*/),  //o: not used
+           .CLKOUT6   (  /*LINT:OK*/),  //o: not used
     
            .CLKFBOUT  (clkfb),        //o: Feedback clock
            .LOCKED    (pll_lock),     //o: LOCK
     
            .CLKIN1    (clk_ext),      //i: Clock
            .CLKFBIN   (clkfb),        //i: Feedback clock
-           .CLKFBOUTB (),             //o
+           .CLKFBOUTB (  /*LINT:OK*/),  //o: not used
     
            .PWRDWN    (1'b0),         //i
            .RST       (1'b0)          //i

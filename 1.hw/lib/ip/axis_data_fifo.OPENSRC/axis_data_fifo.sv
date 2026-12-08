@@ -1,6 +1,6 @@
 module axis_data_fifo #(
-   parameter DEPTH = 8192,
-   parameter DW    = 24
+   parameter int DEPTH = 8192,
+   parameter int DW    = 24
 )(
    input  logic            s_axis_aresetn,
                            
@@ -19,7 +19,7 @@ module axis_data_fifo #(
    output logic [3:0]      debug_fifo
 );
 
-   localparam AW = $clog2(DEPTH);
+   localparam int AW = $clog2(DEPTH);
 
 //-------------------------
 // 1. Syncronize reset to both clocks
@@ -61,7 +61,7 @@ module axis_data_fifo #(
     
    assign s_axis_tready = ~full;
  
-   afifo_ctrl #(.DW(DW), .AW(AW)) u_afifo_ctrl (
+   afifo_ctrl #(.AW(AW)) u_afifo_ctrl (
     // Write side
       .i_wclk   (s_axis_aclk),
       .i_wrst_n (srst_n_sclk), 
@@ -95,7 +95,7 @@ module axis_data_fifo #(
      .addra  (waddr),
      .wea    ('1),
      .dina   (s_axis_tdata),
-     .douta  (), // unused
+     .douta  (  /*LINT:OK*/),  // port A only writes
     
     //Side-B
      .clkb   (m_axis_aclk),
