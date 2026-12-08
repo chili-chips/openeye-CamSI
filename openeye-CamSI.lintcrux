@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "name": "openeye-CamSI",
+  "projectId": "openeye-CamSI",
+  "rootPath": ".",
+  "language": "systemverilog",
+  "topModule": "top",
+  "sourceFiles": [
+    "3.build/lintcrux_build/generated/bb.sv",
+    "1.hw/top_pkg.sv",
+    "1.hw/lib/fpgatech/XILINX/fpga_olvds.sv",
+    "1.hw/lib/fpgatech/XILINX/fpga_oser10.sv",
+    "1.hw/lib/fpgatech/XILINX/fpga_pll_hdmi.sv",
+    "1.hw/lib/fpgatech/XILINX/fpga_pll_top.sv",
+    "1.hw/lib/ip/axis_data_fifo.OPENSRC/DP_BRAM.sv",
+    "1.hw/lib/ip/axis_data_fifo.OPENSRC/afifo_ctrl.sv",
+    "1.hw/lib/ip/axis_data_fifo.OPENSRC/axis_data_fifo.sv",
+    "1.hw/lib/ip/hdmi/hdmi_pkg.sv",
+    "1.hw/lib/ip/hdmi/hdmi_tdms_enc.sv",
+    "1.hw/lib/ip/hdmi/hdmi_backend.sv",
+    "1.hw/lib/ip/hdmi/hdmi_top.sv",
+    "1.hw/lib/ip/i2c_master/i2c_ctrl.sv",
+    "1.hw/lib/ip/i2c_master/i2c_top.sv",
+    "1.hw/csi_rx/csi_rx_phy_clk.sv",
+    "1.hw/csi_rx/csi_rx_phy_dat.sv",
+    "1.hw/csi_rx/csi_rx_clk_det.sv",
+    "1.hw/csi_rx/csi_rx_align_byte.sv",
+    "1.hw/csi_rx/csi_rx_align_word.sv",
+    "1.hw/csi_rx/csi_rx_packer_handler.sv",
+    "1.hw/csi_rx/csi_rx_hdr_ecc.sv",
+    "1.hw/csi_rx/csi_rx_10bit_unpack.sv",
+    "1.hw/csi_rx/csi_rx_12bit_unpack.sv",
+    "1.hw/csi_rx/csi_rx_top.sv",
+    "1.hw/isp/raw2rgb.8.sv",
+    "1.hw/isp/raw2rgb.10.sv",
+    "1.hw/isp/raw2rgb.12.sv",
+    "1.hw/isp/isp_top.sv",
+    "1.hw/misc/rgb2hdmi.sv",
+    "1.hw/misc/clkrst_gen.sv",
+    "1.hw/top.sv"
+  ],
+  "includePaths": [],
+  "defines": {},
+  "enabledEngineIds": [
+    "verilator",
+    "verible",
+    "slang",
+    "svlint"
+  ],
+  "perEngineOptions": {
+    "verilator": {
+      "waiverFiles": [
+        "3.build/lintcrux_build/lintcrux.vlt"
+      ]
+    },
+    "verible": {
+      "rulesConfigSearch": true
+    }
+  }
+}

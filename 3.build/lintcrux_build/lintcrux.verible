@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Verible rules of run-lintcrux.sh, as 4.lint/lint_run.sh runs Verible
+-no-trailing-spaces
++line-length=length:120

@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+# When several annotations match a file, the LAST one in this file wins.
+#   precedence = "closest"  -> a file's own SPDX header wins; this is the fallback
+#   precedence = "override" -> this annotation wins over the file's header
+
+version = 1
+
+# Our own files: RTL, benches, build and lint scripts, docs. A file's own
+# SPDX header wins.
+[[annotations]]
+path = ["**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2024-2026 Chili.CHIPS"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# Third-party documents in 0.doc: datasheets, specifications, schematics,
+# vendor examples and photos, for reference only (NOT open-licensed). A file's
+# own SPDX header wins (the MIT-licensed Trenz example code).
+[[annotations]]
+path = ["0.doc/**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "Respective owners"
+SPDX-License-Identifier = "LicenseRef-Third-Party-Document"
+
+# ... except our own docs, diagrams, logos, README images, the CRUVI adapter
+# redesign, board bring-up and webcam debug captures
+[[annotations]]
+path = ["0.doc/*.txt", "0.doc/*/0.README.txt", "0.doc/FPGA-Block-Diagram.*", "0.doc/Timing-Diagram.*", "0.doc/artwork/**", "0.doc/readme-images/**", "0.doc/CRUVI-camera-adapter/Technical-Note.TN-mipi.REV1.pdf", "0.doc/CRUVI-camera-adapter/CRUVI-Pinout-4-and-2-lanes.xlsx", "0.doc/CRUVI-camera-adapter/Version2/**", "0.doc/Puzhitech/Bringup/**", "0.doc/Sensor.2-lane.Webcam/Webcam-Debug/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2024-2026 Chili.CHIPS"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# ... but the datasheets kept with the adapter redesign are third-party
+[[annotations]]
+path = ["0.doc/CRUVI-camera-adapter/Version2/*Datasheet.pdf"]
+precedence = "override"
+SPDX-FileCopyrightText = "Respective owners"
+SPDX-License-Identifier = "LicenseRef-Third-Party-Document"
+
+# AMD Xilinx: the AXI4-Stream data FIFO IP (not in the build: top.filelist
+# uses axis_data_fifo.OPENSRC), simulation models of the primitives (some
+# adapted for simulation), and Vivado's project and journal files
+[[annotations]]
+path = ["1.hw/lib/ip/axis_data_fifo.XILINX/**", "3.build/openXC7/1.hw/lib/ip/axis_data_fifo.XILINX/**", "2.sim/models/**", "2.sim/verilator/models/**", "3.build/vivado/vivado.jou", "3.build/vivado/vivado.xpr", "3.build/vivado/vivado_pid*.str"]
+precedence = "override"
+SPDX-FileCopyrightText = "1986-2024 Xilinx, Inc. (AMD)"
+SPDX-License-Identifier = "LicenseRef-Vendor-Proprietary"
+
+[[annotations]]
+path = ["2.sim/verilator/models/xilinx.unisim.CHILI.v"]
+precedence = "override"
+SPDX-FileCopyrightText = ["1986-2024 Xilinx, Inc. (AMD)", "2024 Chili.CHIPS"]
+SPDX-License-Identifier = "LicenseRef-Vendor-Proprietary"
+
+# ... except our own files there: the FIFO IP's bench and wave script, and
+# the ISERDESE2/OSERDESE2 stubs
+[[annotations]]
+path = ["1.hw/lib/ip/axis_data_fifo.XILINX/sim/tb/tb_axis_data_fifo.sv", "1.hw/lib/ip/axis_data_fifo.XILINX/sim/wave.tcl", "3.build/openXC7/1.hw/lib/ip/axis_data_fifo.XILINX/sim/tb/tb_axis_data_fifo.sv", "3.build/openXC7/1.hw/lib/ip/axis_data_fifo.XILINX/sim/wave.tcl", "2.sim/models/ISERDESE2.v", "2.sim/models/OSERDESE2.v"]
+precedence = "override"
+SPDX-FileCopyrightText = "2024-2026 Chili.CHIPS"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# JPEG encoder and its bench models (Robert Metchev, Chips & Scripts; reset
+# synchronizers from Brilliant Labs' frame-codebase)
+[[annotations]]
+path = ["1.hw/isp/jpeg/**", "2.sim/xsim/ip_models/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2024 Robert Metchev"
+SPDX-License-Identifier = "CERN-OHL-P-2.0"
+
+[[annotations]]
+path = ["1.hw/isp/jpeg/reset/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2023 Brilliant Labs Limited"
+SPDX-License-Identifier = "CERN-OHL-P-2.0"
+
+# The color-balance wrapper around the JPEG path: Silicon Highway
+# Technologies, as its simplecolorbalance files
+[[annotations]]
+path = ["1.hw/isp/jpeg/jpeg_isp_top.sv"]
+precedence = "override"
+SPDX-FileCopyrightText = "2025 Silicon Highway Technologies"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# Asynchronous FIFOs after Dan Gisselquist (Gisselquist Technology), GPL v3
+[[annotations]]
+path = ["1.hw/isp/jpeg/jlib/afifo.sv"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2018 Gisselquist Technology, LLC", "2024 Robert Metchev"]
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = ["1.hw/lib/ip/axis_data_fifo.OPENSRC/afifo_ctrl.sv", "3.build/openXC7/1.hw/lib/ip/axis_data_fifo.OPENSRC/afifo_ctrl.v"]
+precedence = "override"
+SPDX-FileCopyrightText = ["Gisselquist Technology, LLC", "2024 Robert Metchev"]
+SPDX-License-Identifier = "GPL-3.0-only"

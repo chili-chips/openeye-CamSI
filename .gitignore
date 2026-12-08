@@ -22,3 +22,9 @@
 *\#*\#
 *\#*
 /3.build/chipdb
+
+# LintCrux run (3.build/lintcrux_build/run-lintcrux.sh)
+3.build/lintcrux_build/generated/
+1.hw/.rules.verible_lint
+/lintcrux.sarif
+/lintcrux-new.sarif

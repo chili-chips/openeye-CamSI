@@ -1,6 +1,8 @@
-[![NLnet Foundation](https://img.shields.io/badge/funded%20by-NLnet%20Foundation-74AA00)](https://nlnet.nl/)
-[![GitHub stars](https://img.shields.io/github/stars/chili-chips/openeye-CamSI?style=social)](https://github.com/chili-chips/openeye-CamSI/stargazers)
-[![GitLab mirror](https://img.shields.io/badge/GitLab-mirror-0088CC)](https://gitlab.com/chili-chips/openeye-CamSI)
+[![NLnet:Funded](https://badgen.net/badge/NLnet/Funded/08C)](https://nlnet.nl/)
+[![Stars](https://badgen.net/github/stars/chili-chips/openeye-CamSI?label=Stars)](https://github.com/chili-chips/openeye-CamSI/stargazers)
+[![GitLab:Mirror](https://badgen.net/badge/GitLab/Mirror/08C)](https://gitlab.com/chili-chips/openeye-CamSI)
+[![License:BSD-3](https://badgen.net/badge/License/BSD-3/blue)](LICENSES)
+[![REUSE](https://badgen.net/github/checks/chili-chips/openeye-CamSI/main/reuse?label=REUSE)](https://github.com/chili-chips/openeye-CamSI/actions/workflows/reuse.yml)
 
 # openEye-CamSI
 Also see our [openEye-CamSI-Ethernet](https://github.com/chili-chips-ba/openeye-CamSI-ethernet) repo.
@@ -593,6 +595,15 @@ Just for background, here are a few references to what can be done with this tec
 The primary objective of this project is to open the door for open-source developers to enter this vast and mostly unexplored application space.
 
 
+## Lint
+
+[LintCrux](https://lintcrux.app) runs Verilator, Verible, slang and svlint on `top` ([`top.filelist`](1.hw/top.filelist)) in one run, the Xilinx primitives as black boxes from the Yosys techlib:
+```bash
+bash 3.build/lintcrux_build/run-lintcrux.sh                            # the findings
+bash 3.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations   # the CI gate
+```
+The RTL still has findings, so its CI job ([`lintcrux.yml`](.github/workflows/lintcrux.yml)) runs on demand only for now. [`4.lint`](4.lint) has the older per-file Verible scripts.
+
 ## Community Outreach
   [2026/05/02](https://www.linkedin.com/posts/chili-chips_fpga-share-7456476683760480256-Ay5s?utm_source=share&utm_medium=member_desktop&rcm=ACoAAAJv-TcBSi_5ff0VNMrInrT-xg44YF3jnyU)
   
@@ -610,5 +621,19 @@ We are grateful to:
 </div>
 
 This project was funded through the NGI0 Entrust Fund, a fund established by NLnet with financial support from the European Commission's Next Generation Internet programme, under the aegis of DG Communications Networks, Content and Technology under grant agreement No 101069594.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+BSD-3-Clause ([LICENSE](LICENSE), [LICENSES](LICENSES), [REUSE.toml](REUSE.toml); `reuse lint` passes). Third-party files keep their own: the JPEG encoder (CERN-OHL-P-2.0, Robert Metchev; Brilliant Labs), the asynchronous FIFOs after Dan Gisselquist (GPL-3.0; `afifo_ctrl.sv` is in the built design, so a bitstream includes GPL-3.0 code), the Xilinx AXI4-Stream FIFO IP and primitive models (AMD Xilinx), and the datasheets and vendor material in [0.doc](0.doc) (their owners).
+
+## GenAI
+
+Our repo may contain elements of work facilitated by modern GenAI tools <img alt="Claude" height="16" src="https://cdn.simpleicons.org/claude/D97757">, used under the guidance and supervision of the blood-and-flesh developers.
+
+In the end, it is us, the human devs, who are fully responsible for any shortfalls you may uncover while tapping into repo resources.
 
 #### End of Document

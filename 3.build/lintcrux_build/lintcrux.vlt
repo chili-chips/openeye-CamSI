@@ -1,0 +1,10 @@
+`verilator_config
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+//
+// Waivers of the verilator engine in run-lintcrux.sh, each with its reason.
+// Waive only a false positive; fix a real finding in the RTL.
+
+// The black boxes, made from the Yosys techlib: third party
+lint_off -file "*/lintcrux_build/generated/*"
