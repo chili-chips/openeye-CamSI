@@ -306,6 +306,6 @@ Toolchain components: ISC License (Yosys, nextpnr, prjxray)
 
 ---
 
-**Maintained by:** [Chili Chips](https://github.com/chili-chips-ba)  
+**Maintained by:** [Chili.CHIPS](https://github.com/chili-chips)  
 **Version:** 2.1 
 **Last Updated:** December 2025
