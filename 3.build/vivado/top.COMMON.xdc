@@ -22,6 +22,17 @@ create_clock -period 2.190 -name cam_dphy_clk -waveform {0.000 1.095} -add [get_
 
 set_property CLOCK_DEDICATED_ROUTE FALSE [get_nets u_csi_rx_top/u_phy_clk/dphy_clk_in]
 
+# The CSI byte clock: BUFR u_clkdiv divides the D-PHY clock by 4 (Vivado
+# derives it too; named here for the clock group below)
+create_generated_clock -name cam_byte_clk -source [get_pins u_csi_rx_top/u_phy_clk/u_clkdiv/I] -divide_by 4 [get_pins u_csi_rx_top/u_phy_clk/u_clkdiv/O]
+
+# The camera clocks come from the sensor: asynchronous to every other clock.
+# Those are made from clk_ext (sys_clk_pin) by the main MMCM and, from its
+# clk_100, by the HDMI MMCM: related, and timed as such. Each crossing from
+# or into the camera clocks has a synchronizer (cdc_sync) or goes through
+# the asynchronous FIFO of rgb2hdmi
+set_clock_groups -name cam_async -asynchronous -group [get_clocks {cam_dphy_clk cam_byte_clk}]
+
 #-------------------------------------------------------------------------
 # Async
 #set_false_path -from [get_pins u_clkrst_gen/u_pll_top/srst_reg/C] #               -to   [get_pins u_csi_rx_top/u_clk_det/byte_clk_fail_reg/PRE]
