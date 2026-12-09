@@ -46,13 +46,11 @@
 //  frame lines B G B G .., odd lines G R G R .. (line 0 is the first of
 //  the frame).
 //
-// Output: one pixel a clock while 'reading', 8 bits a channel, from the
-//  3x3 window around it:
-//  - R or B at its own site: the sample itself
-//  - R or B elsewhere: the mean of the 2 or 4 samples of that colour in
-//    the window
-//  - G: the mean of the 4 other G samples in the window (the cross at an
-//    R or B site, the diagonals at a G site)
+// Output: one pixel a clock while 'reading', 8 bits a channel: bilinear,
+//  from the 3x3 window around it:
+//  - each colour at its own site: the sample itself
+//  - a colour elsewhere: the mean of the 2 or 4 samples of that colour in
+//    the window (G at an R or B site: the 4 left, right, above, below)
 //  A mean is truncated; then the low PIX_W-8 bits are dropped.
 //
 // Edges: left and right, the window is mirrored about the edge pixel
@@ -374,12 +372,12 @@ module raw2rgb
       end
       2'b01: begin  // G, on a B line
         red   = vert;
-        green = diag;
+        green = own;
         blue  = horiz;
       end
       2'b10: begin  // G, on an R line
         red   = horiz;
-        green = diag;
+        green = own;
         blue  = vert;
       end
       default: begin  // 2'b11: R

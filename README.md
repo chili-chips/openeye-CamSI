@@ -325,9 +325,9 @@ This process is illustrated in the image below:
 
 By combining neighboring pixels, binning effectively acts as a form of filtering. This directly mitigates the effect of dead pixels, as their contribution is averaged out with surrounding pixel data.
 
-#### *Debayering and Additional Averaging*
+#### *Debayering*
 
-In addition to binning, the **debayering algorithm** implemented on this system further reduces the impact of dead pixels. The algorithm performs additional averaging across pixels to reconstruct color information. This further minimizes the possibility of dead pixels appearing in the final image.
+The **debayering** is bilinear: each pixel keeps its own color sample and takes the other two colors from the mean of its neighbors of that color. It does not filter dead pixels: a dead pixel stays in its own color and also shifts the interpolated colors of its eight neighbors. Binning remains the dead-pixel mitigation.
 
 #### *Manual Exposure Control*
 

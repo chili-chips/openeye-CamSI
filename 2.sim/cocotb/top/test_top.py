@@ -235,10 +235,9 @@ def debayer_model(img, pix_w=8):
    The de-Bayer of the ISP, from its spec (raw2rgb.sv header), on a frame
    img[y][x] of raw pixels. Returns lines 1 to N-2, the ones output, each
    W pixels {B,G,R} (top_pkg PUZHI: B in the high byte).
-   For each colour, from the 3x3 window around the pixel:
-    - R or B at a site of that colour: the sample itself
-    - otherwise the mean (truncated) of that colour's samples in the
-      window other than the centre (G at a G site: its 4 diagonals)
+   Bilinear: for each colour, from the 3x3 window around the pixel:
+    - at a site of that colour: the sample itself
+    - otherwise the mean (truncated) of that colour's samples in the window
    then the low pix_w-8 bits are dropped. Columns outside the line mirror
    about the edge pixel: -1 is 1, W is W-2.
    """
@@ -251,12 +250,12 @@ def debayer_model(img, pix_w=8):
       for x in range(w):
          ch = {}
          for c in 'RGB':
-            if c == colour(x, y) and c != 'G':
+            if c == colour(x, y):
                v = img[y][x]
             else:
                near = [img[y + dy][mirror(x + dx)]
                        for dy in (-1, 0, 1) for dx in (-1, 0, 1)
-                       if (dx, dy) != (0, 0) and colour(x + dx, y + dy) == c]
+                       if colour(x + dx, y + dy) == c]
                v = sum(near) // len(near)
             ch[c] = v >> (pix_w - 8)
          line.append((ch['B'] << 16) | (ch['G'] << 8) | ch['R'])
