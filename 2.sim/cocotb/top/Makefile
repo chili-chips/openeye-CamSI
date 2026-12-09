@@ -60,6 +60,7 @@ ifeq ($(SIM),$(filter $(SIM),verilator VERILATOR))
         WNO = fatal WIDTHTRUNC WIDTHEXPAND ASCRANGE EOFNEWLINE PINCONNECTEMPTY DECLFILENAME GENUNNAMED VARHIDDEN UNUSEDPARAM
         WNO += STMTDLY ASSIGNDLY
         EXTRA_ARGS += -Wall $(WNO:%=-Wno-%)
+        EXTRA_ARGS += $(realpath i2c.vlt)
 endif
 ifeq ($(SIM),$(filter $(SIM),icarus ICARUS))
         COMPILE_ARGS += $(COMMON_DEFINES:%=-D%)
@@ -86,6 +87,14 @@ export PYTHONPATH := $(realpath .)
 sim: $(VERILOG_SOURCES)
 include $(shell cocotb-config --makefiles)/Makefile.sim
 
+# The I2C register tables (top_pkg I2C_INIT_MEM_FILE): $readmemh opens them
+# by name, from the directory the simulator runs in, this one
+I2C_MEM_DIR := $(HW_SRC)/lib/ip/i2c_master
+I2C_MEM     := $(notdir $(wildcard $(I2C_MEM_DIR)/*.mem))
+$(COCOTB_RESULTS_FILE): $(I2C_MEM)
+$(I2C_MEM): %.mem: $(I2C_MEM_DIR)/%.mem
+	cp $< $@
+
 g gtkwave:
 ifeq ($(SIM),$(filter $(SIM),icarus ICARUS))
 	gtkwave sim_build/$(TOPLEVEL).fst
@@ -95,6 +104,6 @@ ifeq ($(SIM),$(filter $(SIM),verilator VERILATOR))
 endif
 
 clean::
-	rm -rf __pycache__ results.xml
+	rm -rf __pycache__ results.xml $(I2C_MEM)
 	rm -rf dump.vcd dump.vcd.fst dump.vcd.fst.hier dump.fst.hier
 	rm -rf transcript modelsim.ini vsim.wlf vsim_stacktrace.vstf vish_stacktrace.vstf

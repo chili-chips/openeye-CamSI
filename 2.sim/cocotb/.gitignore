@@ -7,3 +7,5 @@ results.xml
 *.fst.hier
 
 __pycache__
+# I2C register tables, copied by top/Makefile
+*.mem

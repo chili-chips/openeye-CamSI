@@ -1,0 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+//
+// test_0: the I2C sensor model forces SDA where the master reads it
+`verilator_config
+forceable -module "i2c_top" -var "i2c_sda_di"

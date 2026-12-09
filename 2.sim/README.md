@@ -33,7 +33,7 @@ This is a brief description of our cocoTB sim setup, with instructions on how to
 
 ## Running the Simulation
 
-Requirements: cocotb 2.x, and Verilator 5 or Icarus Verilog 12 or newer. Both run `test_1` and `test_2`.
+Requirements: cocotb 2.x, and Verilator 5 or Icarus Verilog 12 or newer. Both run all three tests.
 
 Run from `2.sim/cocotb/top`:
 
@@ -44,6 +44,7 @@ make TESTCASE=test_2 WAVES=1          # with a waveform
 ```
 - **Waveform Output**: `dump.fst` (Verilator), `sim_build/top.fst` (Icarus)
 - With both simulators in one directory, give each its own build: `SIM_BUILD=sim_build.icarus`.
+- The Makefile copies the I2C register tables (`1.hw/lib/ip/i2c_master/*.mem`) here: `$readmemh` in `i2c_top` opens `I2C_INIT_MEM_FILE` (`top_pkg.sv`) by name, from the directory the simulator runs in.
 
 The Xilinx primitives come from `2.sim/verilator/models/xilinx.unisim.CHILI.v` (as for the Verilator bench in `2.sim/verilator`), plus `glbl` from `2.sim/models/no-change`. The Makefile defines `COCOTB_SIM` (cocotb 2 no longer does), which the RTL uses for the PLL clocks driven from cocotb (`fpga_pll.py`), and sets a 1 ps time unit and precision, as in the Xilinx models.
 
@@ -55,11 +56,7 @@ The Xilinx primitives come from `2.sim/verilator/models/xilinx.unisim.CHILI.v` (
 - Repository: [cocotbext-i2c](https://github.com/alexforencich/cocotbext-i2c)
 - Important Notes:
   - Only `test_0` needs it: without it, `test_0` is skipped.
-  - Not available via PyPI.
-  - Must be installed directly from the GitHub repository:
-    ```bash
-    pip install https://github.com/alexforencich/cocotbext-i2c/archive/master.zip
-    ```
+  - Install: `pip install cocotbext-i2c` (0.1.2 on PyPI).
 ### Related Issues
 - Discussions about I2C simulation can be found in the following GitHub issues:
   - [Issue #12](https://github.com/chili-chips-ba/openeye-CamSI/issues/12)
@@ -70,12 +67,11 @@ The Xilinx primitives come from `2.sim/verilator/models/xilinx.unisim.CHILI.v` (
 
 ### `test_0 - I2C`
 
-- **Purpose**: Basic initialization and functionality test of the I2C interface.
-  
+- **Purpose**: The I2C master writes its register table to the sensor.
+
 - **Description**:
-  - Validates I2C operations using the Icarus simulator.
-  - Ensures compatibility of the I2C slave device address with `top_pkg.sv`.
-  - Uses basic reset and clock signals to initialize components and verify I2C transactions.
+  - The sensor is a cocotbext-i2c `I2cMemory` at the address of `top_pkg.sv`, with 16-bit register addresses. It pulls SDA low where the master reads it (forced; for Verilator, `i2c.vlt` makes that net forceable); it does not stretch SCL.
+  - Checks that the table (`I2C_INIT_MEM_FILE`) is loaded and that, once the master is done, every register holds its last value in the table.
 
 - **Waves**:
   - A pre-saved setup file `i2c.gtkw` is available to load signals of interest for the I2C simulation.
@@ -115,7 +111,7 @@ The Xilinx primitives come from `2.sim/verilator/models/xilinx.unisim.CHILI.v` (
 - Frame 1 clean; in frame 2, `cam_en` goes low for one line; in frame 3, `areset` pulses (the camera is disabled until `clkrst_gen` enables it again); frame 4 must pass the `test_1` checks.
 
 ### Performance
-A frame of 12 lines is about 0.25 ms of simulated time. `test_1` takes about 20 s with Verilator and 40 s with Icarus, `test_2` about 30 s and 60 s. A full 720-line frame is far longer: keep `CSI_LINES` small.
+A frame of 12 lines is about 0.25 ms of simulated time. `test_0` (2.2 ms) takes about 10 s with Verilator and 40 s with Icarus. `test_1` takes about 20 s with Verilator and 40 s with Icarus, `test_2` about 30 s and 60 s. A full 720-line frame is far longer: keep `CSI_LINES` small.
 
 ---
 

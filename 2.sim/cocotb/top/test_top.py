@@ -14,52 +14,87 @@ from cocotbext_csi import CSI
 
 import fpga_pll
 
+from cocotb.handle import Force, Release
+from cocotb.triggers import with_timeout
+
 try:
-   from cocotbext.i2c import I2cDevice
+   from cocotbext.i2c import I2cMemory
 except ImportError:  # only test_0 needs it
-   I2cDevice = None
+   I2cMemory = None
 
-class i2c_slave_class:
-   def __init__(self, dut):
-      self.dut = dut
 
-      # Initialize the I2C slave device
-      self.i2c_slave = I2cDevice(
-         addr=26,
-         sda=dut.u_i2c.i2c_sda_oe,
-         sda_o=dut.u_i2c.i2c_sda_di,
-         scl=dut.u_i2c.i2c_scl_oe,
-         scl_o=dut.u_i2c.i2c_scl_di
-      )
+class OpenDrain:
+   """Drives a bus line open-drain: 0 pulls it low (force), 1 lets it go
+   (release)."""
+   def __init__(self, sig):
+      self.sig = sig
+      self.low = False
 
-@cocotb.test(skip=I2cDevice is None)
-async def test_0(dut): #I2C Icarus
-   # Initialize PLL instances for top and HDMI clocks
+   @property
+   def value(self):
+      return self.sig.value
+
+   @value.setter
+   def value(self, v):
+      if self.low == bool(v):  # only on a change: Icarus 14 crashed on others
+         self.sig.value = Release() if v else Force(0)
+         self.low = not v
+
+   def setimmediatevalue(self, v):
+      self.value = v
+
+
+class Sensor(I2cMemory if I2cMemory else object):
+   """I2cMemory with its register pointer cleared at each start: 0.1.2 keeps
+   bits of the previous pointer when it sets the high byte (its mask lacks
+   the * 8)."""
+   def handle_start(self):
+      super().handle_start()
+      self.ptr = 0
+
+
+class NoStretch:
+   """SCL of a device that never holds it low."""
+   value = 1
+
+   def setimmediatevalue(self, v):
+      pass
+
+
+@cocotb.test(skip=I2cMemory is None)
+async def test_0(dut):
+   """I2C: the master writes its register table to the sensor."""
    pllt = fpga_pll.fpga_pll(dut, 'top')
    pllh = fpga_pll.fpga_pll(dut, 'hdmi')
-
-   # Start external clock generation at 100 MHz
    cocotb.start_soon(Clock(dut.clk_ext, 10, unit="ns").start())
 
-   # Create instance of i2c_slave_class with the DUT
-   i2c_slave_tb = i2c_slave_class(dut)
+   # the sensor: 16-bit register addresses, at the RTL's slave address. It
+   # pulls SDA where the master reads it (u_i2c IOBUF O): wired-AND with the
+   # pad. It answers at once, so it does not stretch SCL
+   sda, scl = dut.u_i2c.i2c_sda_di, dut.u_i2c.i2c_scl_di
+   sensor = Sensor(sda=sda, sda_o=OpenDrain(sda), scl=scl, scl_o=NoStretch(),
+                   addr=int(dut.u_i2c.SLAVE_ADDR.value), size=0x10000)
 
-   # Initialize reset signal
    dut.areset.value = 1
    await Timer(5000, unit='ns')
    dut.areset.value = 0
-
-   # Wait for the internal reset to be released
    await RisingEdge(dut.u_i2c.areset_n)
 
-   # Start the I2C slave coroutine
-   cocotb.start_soon(i2c_slave_tb.i2c_slave._run())
+   # the table ($readmemh of I2C_INIT_MEM_FILE): {address, data, pause}
+   table = [val(e) for e in dut.u_i2c.i2c_data_init]
+   assert -1 not in table and any(table), 'the I2C register table is not loaded'
 
-   # Wait for I2C register count done signal
-   await FallingEdge(dut.u_i2c.i2c_enable)
-
-   # Wait for some time to allow further processing
+   await with_timeout(FallingEdge(dut.u_i2c.i2c_enable), 20, 'ms')
    await Timer(100, unit='us')
+
+   expect = {}
+   for e in table:  # a later write to a register wins
+      expect[e >> 16] = (e >> 8) & 0xFF
+   bad = [f'{a:04x}: {sensor.mem[a]:02x}, table {d:02x}'
+          for a, d in expect.items() if sensor.mem[a] != d]
+   dut._log.info(f'I2C: {len(table)} writes, {len(expect)} registers, {len(bad)} wrong')
+   assert not bad, f'I2C registers wrong: {bad[:5]}'
+
 
 async def drive_diff_clock(signal, period_ns):
    """
