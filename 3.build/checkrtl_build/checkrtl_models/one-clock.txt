@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Black boxes with one clock: the checkrtl plugin makes a clocked shell of each
+# (checkrtl_models -one-clock-file, run-checkrtl.sh).
+# <module>  <clock port>

@@ -605,6 +605,11 @@ bash 3.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations   # the CI 
 ```
 CI ([`lintcrux.yml`](.github/workflows/lintcrux.yml)) runs the gate on every push and pull request; the default configuration in [`top_pkg.sv`](1.hw/top_pkg.sv) has no findings. [`4.lint`](4.lint) has the older per-file Verible scripts.
 
+[checkrtl](3.build/checkrtl_build/README.md), a Yosys plugin, checks clock and reset domain crossings and the clocks against the XDC, with models of the clock and SERDES primitives:
+```bash
+bash 3.build/checkrtl_build/run-checkrtl.sh
+```
+
 ## Community Outreach
   [2026/05/02](https://www.linkedin.com/posts/chili-chips_fpga-share-7456476683760480256-Ay5s?utm_source=share&utm_medium=member_desktop&rcm=ACoAAAJv-TcBSi_5ff0VNMrInrT-xg44YF3jnyU)
   

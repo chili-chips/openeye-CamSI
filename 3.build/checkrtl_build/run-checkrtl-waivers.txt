@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Accepted findings of run-checkrtl.sh: one extended regex (grep -E) a line,
+# matched against a line of checkrtl.all in its work directory. Only proven
+# false positives, and data registers that cannot carry the mark; each with
+# its reason on a comment line above it.
+
+# The HDMI clocks: clk_pix and clk_pix5 are two outputs of the MMCM of
+# fpga_pll_hdmi, whose input is clk_100, an output of the main MMCM
+# (fpga_pll_top) from clk_ext (sys_clk_pin). So both are derived from a clock
+# of top.COMMON.xdc, as a timing tool derives them, and synchronous to each
+# other. checkrtl (17fbba4a) derives the clocks of a generator whose input is
+# a clock of the file, but not of a second generator after it (draft issue,
+# minimal repro: two PLLs in cascade): it reports them as unconstrained, and
+# the OSERDESE2's word from clk_pix to clk_pix5 as a crossing
+^1\.hw/lib/fpgatech/XILINX/fpga_pll_hdmi\.sv:[0-9]+: 'u_hdmi_top\.u_hdmi_backend\.u_fpga_pll_hdmi\.uclk_pix5?' sdc/unconstrained: clock u_hdmi_top\.u_hdmi_backend\.u_fpga_pll_hdmi\.uclk_pix5? of the design
+^checkrtl_models/OSERDESE2\.sv:[0-9.-]+: 'u_hdmi_top\.u_hdmi_backend\.(g_tdms_sdat\[[0-2]\]\.u_oser_dat|u_oser_clk)\.(master|slave)_oserdese\.sh \[[0-9:]+\]' cdc/(logic|single_flop): register in clock u_hdmi_top\.u_hdmi_backend\.u_fpga_pll_hdmi\.uclk_pix5 captures u_hdmi_top\.u_hdmi_backend\.(g_tdms_sdat\[[0-2]\]\.u_oser_dat|u_oser_clk)\.(master|slave)_oserdese\.d_q, from clock u_hdmi_top\.u_hdmi_backend\.u_fpga_pll_hdmi\.uclk_pix,
+^checkrtl_models/OSERDESE2\.sv:[0-9.-]+: 'u_hdmi_top\.u_hdmi_backend\.g_tdms_sdat\[0\]\.u_oser_dat\.master_oserdese\.sh \[0\]' rstsync/unsynchronized: asynchronous reset u_hdmi_top\.u_hdmi_backend\.u_fpga_pll_hdmi\.pll_lock is generated in clock u_hdmi_top\.u_hdmi_backend\.u_fpga_pll_hdmi\.uclk_pix and resets [0-9]+ flip-flop bits of clock u_hdmi_top\.u_hdmi_backend\.u_fpga_pll_hdmi\.uclk_pix5 
+# csi_rx_clk_det is a clock detector on purpose: the system clock samples the
+# byte clock as data, through two flops (byte_clk_demet), to see it toggle
+^1\.hw/csi_rx/csi_rx_clk_det\.sv:[0-9]+: 'u_csi_rx_top\.u_clk_det\.byte_clk_demet \[0\]' clkdata/clock_as_data: register samples csi_byte_clk, which is used as a clock in this module$
