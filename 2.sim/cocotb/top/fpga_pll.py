@@ -2,54 +2,51 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+# Model of the two MMCMs (fpga_pll_top, fpga_pll_hdmi): under COCOTB_SIM the
+# RTL leaves their outputs to cocotb. Same settings as the RTL, 100 MHz in.
+
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, RisingEdge, FallingEdge, Timer, with_timeout
+from cocotb.triggers import Timer
 
 class fpga_pll():
     def __init__(self, dut, pll):
-        
 
         if pll == 'top':
             divclk_divide = 5           # Master division value (1-106)
             clkfbout_mult_f = 49.875    # Multiply value for all CLKOUT (2.000-64.000)
-            clkout0_divide_f = 4.375
-            clkout2_divide = 5
             self.start_up_time = 3595   # ns
             self.lock_time = 9258.75    # ns
             p = dut.u_clkrst_gen.u_pll_top
-            self.clk0 = None            # CLKOUT0 is not used by the design
-            self.clk2 = p.uclk_out1
+            # CLKOUT1 = clk_100 (divide 10: 99.75 MHz), CLKOUT2 = clk_200
+            # (199.5 MHz); CLKOUT3/4 (125 MHz) are not used by the design
+            outs = [(p.uclk_out1, 10), (p.uclk_out2, 5)]
             self.lock = p.pll_lock
 
         if pll == 'hdmi':
             divclk_divide = 3           # Master division value (1-106)
             clkfbout_mult_f = 38.750    # Multiply value for all CLKOUT (2.000-64.000)
-            clkout0_divide_f = 3.0
-            clkout2_divide = 15
             self.start_up_time = 4635   # ns
             self.lock_time = 5707.5     # ns
             p = dut.u_hdmi_top.u_hdmi_backend.u_fpga_pll_hdmi
-            self.clk0 = p.uclk_pix5
-            self.clk2 = p.uclk_pix
+            # CLKOUT0 = 5x pixel clock, CLKOUT2 = pixel clock (720p60)
+            outs = [(p.uclk_pix5, 3), (p.uclk_pix, 15)]
             self.lock = p.pll_lock
-        
+
         ref_clk = 100 # MHz
-        clk0_freq = ref_clk * clkfbout_mult_f / (divclk_divide * clkout0_divide_f)
-        clk2_freq = ref_clk * clkfbout_mult_f / (divclk_divide * clkout2_divide)
-        self.clk0_period = 2*round(1e3/clk0_freq/2, 3)      # ns # ValueError: Unable to accurately represent 4.385964912280702(ns) with the simulator precision of 1e-12
-        self.clk2_period = 2*round(1e3/clk2_freq/2, 3)      # ns
+        vco = ref_clk * clkfbout_mult_f / divclk_divide
+        # period in ns, rounded to an even number of ps (the simulator step)
+        self.clks = [(sig, 2 * round(1e3 * div / vco / 2, 3)) for sig, div in outs]
 
         cocotb.start_soon(self.pll_clks())
         cocotb.start_soon(self.pll_lock())
 
     async def pll_lock(self):
         self.lock.value = 0
-        await Timer(self.lock_time, units='ns')
+        await Timer(self.lock_time, unit='ns')
         self.lock.value = 1
 
     async def pll_clks(self):
-        await Timer(self.start_up_time, units='ns')
-        if self.clk0 is not None:
-            cocotb.start_soon(Clock(self.clk0, self.clk0_period, units="ns").start())
-        cocotb.start_soon(Clock(self.clk2, self.clk2_period, units="ns").start())
+        await Timer(self.start_up_time, unit='ns')
+        for sig, period in self.clks:
+            cocotb.start_soon(Clock(sig, period, unit="ns").start())

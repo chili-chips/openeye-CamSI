@@ -1,5 +1,5 @@
 //==========================================================================
-// Improved by Chili.CHIPS (2024)
+// Improved by Chili.CHIPS (2024-2026)
 //--------------------------------------------------------------------------
 // Description: Shortened version of Xilinx library primitives. Contains 
 //              only primitives and IPs that are used in the design
@@ -170,7 +170,17 @@ module BUFMR (
    output O,
    input  I
 );
+   assign O = I;
 endmodule: BUFMR
+
+
+//--------------------------
+module BUFIO (
+   output O,
+   input  I
+);
+   assign O = I;
+endmodule: BUFIO
 
 
 //--------------------------

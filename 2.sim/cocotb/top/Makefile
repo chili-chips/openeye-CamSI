@@ -30,23 +30,22 @@ HW_SRC	:= $(realpath ../../../1.hw)
 TOP_FILELIST = $(shell perl -ne 's/\$$\{HW_SRC\}\///g ; print unless /^\s*\#/' ${HW_SRC}/top.filelist)
 VERILOG_SOURCES += $(TOP_FILELIST:%=$(HW_SRC)/%)
 
-# Xilinx primitives      
+# Xilinx primitives: the simulator-ready models of the Verilator bench (no
+# glbl.GSR references), and glbl, which top instantiates under COCOTB_SIM
 VERILOG_SOURCES += \
         $(XILINX_ORIG)/glbl.v \
-        $(XILINX_ORIG)/BUFG.v \
-	$(XILINX_ORIG)/OBUFDS.v \
-	$(XILINX_ORIG)/BUFMR.v \
-	$(XILINX_ORIG)/IBUFDS.v \
-	$(XILINX_ORIG)/IDELAYCTRL.v \
-	$(XILINX_ORIG)/IOBUF.v 
+        ../../verilator/models/xilinx.unisim.CHILI.v
 
-VERILOG_SOURCES += \
-        ../../models/BUFR.v \
-        ../../models/IDELAYE2.v
+VERILOG_INCLUDE_DIRS +=
 
-VERILOG_INCLUDE_DIRS += 
+# 1 ps as the Xilinx models: the IDELAYE2 taps are 78 ps
+COCOTB_HDL_TIMEUNIT      = 1ps
+COCOTB_HDL_TIMEPRECISION = 1ps
 
+# COCOTB_SIM: cocotb 2 no longer defines it; the RTL uses it (cocotb drives
+# the PLL clocks, top instantiates glbl)
 COMMON_DEFINES += \
+        COCOTB_SIM \
         SIM_ONLY \
         HACKED_UNISIM \
         OSERDES_SIM_MODEL \

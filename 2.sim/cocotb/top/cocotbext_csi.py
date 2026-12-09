@@ -81,7 +81,7 @@ class CSI:
             bit_h = ~bit_g & 0x1
             self.signal.value = (bit_a << 7) | (bit_b << 6) | (bit_c << 5) | (bit_d << 4) | (bit_e << 3) | (bit_f << 2) | (bit_g << 1) | bit_h
          
-         await Timer(self.period_ns, units='ns')
+         await Timer(self.period_ns, unit='ns')
 
    async def send_incrementing_data(self, start_value, repeat_count=1):
       value0, value1, value2, value3 = (start_value,) * 4
@@ -226,23 +226,23 @@ class CSI:
 
          await self.send_data_pattern(0x00, 0x00, 0x00, 0x00, self.line_blank)
 
-   async def send_frame(self):
+   async def send_frame(self, num_lines=5):
       """
-      Coroutine to send a full frame.
+      Coroutine to send a frame of num_lines lines (a full frame takes hours).
       """
       await self.start_frame()
       line_data = 0xFF  # Example data for a line
 
-      for i in range(5):  # (self.frame_length + self.frame_blank) instead of 5
+      for i in range(num_lines):  # (self.frame_length + self.frame_blank) for a full frame
          if i > 2:        # (self.frame_length - 1) instead of 2
             line_data = 0x11
          await self.send_line(line_data)
 
       await self.end_frame()
 
-   async def run(self, num_frames):
+   async def run(self, num_frames, num_lines=5):
       """
       Coroutine to run the sequence of frame transmissions.
       """
       for _ in range(num_frames):
-         await self.send_frame()
+         await self.send_frame(num_lines)

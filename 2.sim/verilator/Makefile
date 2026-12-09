@@ -34,6 +34,7 @@ compile:
 		--trace-fst \
 		--trace-structs \
 		--timescale-override 1ps/1ps \
+		-Wno-IEEEMAYDEPRECATE -Wno-REALCVT \
 		--exe versimSV.cpp \
 		--Mdir ./output \
 		\

@@ -52,7 +52,7 @@ SPDX-License-Identifier = "LicenseRef-Vendor-Proprietary"
 [[annotations]]
 path = ["2.sim/verilator/models/xilinx.unisim.CHILI.v"]
 precedence = "override"
-SPDX-FileCopyrightText = ["1986-2024 Xilinx, Inc. (AMD)", "2024 Chili.CHIPS"]
+SPDX-FileCopyrightText = ["1986-2024 Xilinx, Inc. (AMD)", "2024-2026 Chili.CHIPS"]
 SPDX-License-Identifier = "LicenseRef-Vendor-Proprietary"
 
 # ... except our own files there: the FIFO IP's bench and wave script, and
