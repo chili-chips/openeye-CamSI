@@ -58,10 +58,11 @@ module rgb2hdmi
 
  //from/to HDMI block
    input  logic hdmi_clk,
+   input  logic hdmi_srst_n,  // active-0 reset in hdmi_clk
 
    input  logic hdmi_frame,
    input  logic hdmi_blank,
-   output logic hdmi_reset_n,
+   output logic hdmi_reset_n, // active-0, in hdmi_clk
    output pix_t hdmi_pix,
 
    output bus4_t debug_fifo
@@ -72,6 +73,7 @@ module rgb2hdmi
 //--------------------------------
    logic   csi_in_line_dly, csi_in_frame_dly, csi_in_frame_dl2;   
    bus11_t csi_line_count;
+   logic   hdmi_rst_csi_n; // the HDMI reset, in csi_clk
 `ifdef OV2740
    bus2_t  csi_frame_count;
 `endif
@@ -86,7 +88,7 @@ module rgb2hdmi
 `endif
          
          rgb_valid       <= 1'b0;
-         hdmi_reset_n    <= 1'b0;
+         hdmi_rst_csi_n  <= 1'b0;
       end 
       else begin
          csi_in_line_dly <= csi_in_line;
@@ -109,14 +111,14 @@ module rgb2hdmi
          end 
          
          if ((csi_frame_count == 2'd0) && (csi_line_count == 11'd0))
-            hdmi_reset_n <= 1'b0;  
+            hdmi_rst_csi_n <= 1'b0;  
          else
-            hdmi_reset_n <= 1'b1;
+            hdmi_rst_csi_n <= 1'b1;
                      
 `else
          // Keep HDMI in reset between start of CMOS frame and rising edge on first CMOS line  
 //         hdmi_reset_n    <= (csi_line_count >= 11'd1);
-         hdmi_reset_n    <= ({csi_in_frame_dl2, csi_in_frame} == 2'b01) ? 1'b0 : 1'b1;
+         hdmi_rst_csi_n  <= ({csi_in_frame_dl2, csi_in_frame} == 2'b01) ? 1'b0 : 1'b1;
          
          if ({csi_in_frame_dly, csi_in_frame} == 2'b01) begin //Rising edge of csi_in_frame
             csi_line_count <= 11'd0;
@@ -130,7 +132,64 @@ module rgb2hdmi
 
       end // else: !if(reset == 1'b1)
    end // always_ff @ (posedge csi_clk)
-   
+
+
+//--------------------------------
+// HDMI reset, from csi_clk to hdmi_clk
+//--------------------------------
+// hdmi_rst_req (csi_clk) rises while hdmi_rst_csi_n is low and stays high
+// until hdmi_clk has seen it (hdmi_rst_ack): a request of one csi_clk is not
+// lost, whatever the two clocks. hdmi_clk holds HDMI in reset while it sees
+// the request, so hdmi_reset_n is a reset of hdmi_clk
+   logic hdmi_srst;     // hdmi_srst_n, active-1
+   logic hdmi_rst_req;  // in csi_clk
+   logic hdmi_rst_pix;  // hdmi_rst_req in hdmi_clk
+   logic hdmi_rst_ack;  // hdmi_rst_pix back in csi_clk
+
+   assign hdmi_srst = ~hdmi_srst_n;
+
+   always_ff @(posedge csi_clk) begin
+      if (reset == 1'b1) begin
+         hdmi_rst_req <= 1'b1;
+      end
+      else if (hdmi_rst_csi_n == 1'b0) begin
+         hdmi_rst_req <= 1'b1;
+      end
+      else if (hdmi_rst_ack == 1'b1) begin
+         hdmi_rst_req <= 1'b0;
+      end
+   end
+
+   cdc_sync #(
+      .RST_VAL (1'b1)
+   )
+   u_hdmi_rst_sync (
+      .clk  (hdmi_clk),      //i
+      .arst (hdmi_srst),     //i
+      .d    (hdmi_rst_req),  //i
+      .q    (hdmi_rst_pix)   //o
+   );
+
+   // the acknowledge: two flops, with the synchronous reset of this side
+   // (cdc_sync's is asynchronous)
+   (* ASYNC_REG = "TRUE" *) logic hdmi_rst_ack_meta;
+   (* ASYNC_REG = "TRUE" *) logic hdmi_rst_ack_sync;
+
+   always_ff @(posedge csi_clk) begin
+      if (reset == 1'b1) begin
+         hdmi_rst_ack_meta <= 1'b0;
+         hdmi_rst_ack_sync <= 1'b0;
+      end
+      else begin
+         hdmi_rst_ack_meta <= hdmi_rst_pix;
+         hdmi_rst_ack_sync <= hdmi_rst_ack_meta;
+      end
+   end
+
+   assign hdmi_rst_ack = hdmi_rst_ack_sync;
+
+   assign hdmi_reset_n = ~hdmi_rst_pix;
+
 
 //--------------------------------
 // AsyncFIFO

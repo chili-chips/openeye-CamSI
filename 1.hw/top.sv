@@ -184,6 +184,7 @@ glbl glbl();
 // AsyncFIFO with Synchronization
 //--------------------------------
    logic hdmi_clk;
+   logic hdmi_srst_n;  // reset in hdmi_clk
    logic hdmi_frame;
    logic hdmi_blank;
    logic hdmi_reset_n;
@@ -203,6 +204,7 @@ glbl glbl();
 
      //from/to HDMI block
       .hdmi_clk     (hdmi_clk),       //i
+      .hdmi_srst_n  (hdmi_srst_n),    //i
 
       .hdmi_frame   (hdmi_frame),     //i
       .hdmi_blank   (hdmi_blank),     //i
@@ -220,7 +222,8 @@ glbl glbl();
    hdmi_top u_hdmi_top(
       .clk_ext      (clk_100),      //i 
       .clk_pix      (hdmi_clk),     //o
-                     
+      .srst_n       (hdmi_srst_n),  //o
+
       .pix          (hdmi_pix),     //i'pix_t  
      
      //synchronization
