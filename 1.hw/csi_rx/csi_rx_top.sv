@@ -51,15 +51,16 @@ module csi_rx_top
 
  //clocks and resets
    input  logic           ref_clock, // 200MHz refclk
-   input  logic           reset,     // active-1 synchronous reset
+   input  logic           reset,     // active-1 reset, from a clk_100 flop
 
  //MIPI DPHY from/to Camera
    input  diff_t          cam_dphy_clk,
    input  lane_diff_t     cam_dphy_dat,
-   input  logic           cam_en,
+   input  logic           cam_en,    // from a clk_100 flop
 
  //CSI to internal video pipeline
    output logic           csi_byte_clk,
+   output logic           csi_byte_rst, // active-1 reset in csi_byte_clk
    output lane_raw_data_t csi_unpack_raw_dat,
    output logic           csi_unpack_raw_dat_vld,
     
@@ -75,6 +76,7 @@ module csi_rx_top
 //--------------------------------
    logic bit_clock;
    logic csi_reset;
+   logic cam_en_byte; // cam_en in csi_byte_clk
    
    csi_rx_phy_clk u_phy_clk (   
       .dphy_clk   (cam_dphy_clk),   //i[1:0]
@@ -88,10 +90,25 @@ module csi_rx_top
       .ref_clock  (ref_clock),      //i 
       .byte_clock (csi_byte_clk),   //i 
 
-      .reset_in   (reset),          //i   
-      .enable     (cam_en),         //i 
+      .reset_in   (reset),          //i
+      .enable     (cam_en),         //i: clk_100
 
+      .enable_sync(cam_en_byte),    //o: cam_en in the byte clock
       .reset_out  (csi_reset)       //o
+   );
+
+//--------------------------------
+// reset into the byte clock, for the ISP and rgb2hdmi: asserted at
+// once, released on the byte clock
+//--------------------------------
+   cdc_sync #(
+      .RST_VAL (1'b1)
+   )
+   u_byte_rst_sync (
+      .clk  (csi_byte_clk), //i
+      .arst (reset),        //i
+      .d    (1'b0),         //i
+      .q    (csi_byte_rst)  //o
    );
 
 //--------------------------------
@@ -133,7 +150,7 @@ module csi_rx_top
       .clock           (csi_byte_clk),     //i
       .reset           (csi_reset),        //i
                                             
-      .enable          (cam_en),           //i
+      .enable          (cam_en_byte),      //i
       .deser_in        (deser_data),       //i[7:0]
       .wait_for_sync   (wait_for_sync),    //i
       .packet_done     (byte_packet_done), //i
@@ -147,7 +164,7 @@ module csi_rx_top
       .byte_clock      (csi_byte_clk),     //i
       .reset           (csi_reset),        //i
 
-      .enable          (cam_en),           //i
+      .enable          (cam_en_byte),      //i
       .packet_done     (packet_done),      //i
       .wait_for_sync   (wait_for_sync),    //i
       .word_in         (byte_align_data),  //i'lane_data_t
@@ -165,7 +182,7 @@ module csi_rx_top
    csi_rx_packet_handler u_depacket (
       .clock           (csi_byte_clk),       //i 
       .reset           (csi_reset),          //i 
-      .enable          (cam_en),             //i 
+      .enable          (cam_en_byte),        //i 
                         
       .data            (word_data),          //i'lane_data_t
       .data_valid      (word_valid),         //i
@@ -191,7 +208,7 @@ module csi_rx_top
    csi_rx_10bit_unpack u_10bit_unpack (
       .clock           (csi_byte_clk),          //i
       .reset           (csi_reset),             //i
-      .enable          (cam_en),                //i
+      .enable          (cam_en_byte),           //i
       .data_in         (csi_unpack_dat),        //i'lane_data_t
       .din_valid       (csi_unpack_dat_vld),    //i
       .data_out        (csi_unpack_raw_dat),    //o'lane_raw_data_t
@@ -201,7 +218,7 @@ module csi_rx_top
    csi_rx_12bit_unpack u_12bit_unpack (
       .clock           (csi_byte_clk),          //i
       .reset           (csi_reset),             //i
-      .enable          (cam_en),                //i
+      .enable          (cam_en_byte),           //i
       .data_in         (csi_unpack_dat),        //i'lane_data_t
       .din_valid       (csi_unpack_dat_vld),    //i
       .data_out        (csi_unpack_raw_dat),    //o'lane_raw_data_t

@@ -21,3 +21,10 @@
 # csi_rx_clk_det is a clock detector on purpose: the system clock samples the
 # byte clock as data, through two flops (byte_clk_demet), to see it toggle
 ^1\.hw/csi_rx/csi_rx_clk_det\.sv:[0-9]+: 'u_csi_rx_top\.u_clk_det\.byte_clk_demet \[0\]' clkdata/clock_as_data: register samples csi_byte_clk, which is used as a clock in this module$
+# BUFR u_clkdiv: CLR (UG472: an asynchronous clear of the divider) cannot be
+# released on the BUFR's own clock in fabric: its input clock comes from the
+# BUFMR, which drives only BUFIO and BUFR, never a fabric flop, and its output
+# (the byte clock) is stopped while CLR holds it. The release only sets the
+# phase of the byte clock; the ISERDESs that depend on it are held in reset
+# (csi_reset) until 5 byte clocks after it, released on the byte clock
+^checkrtl_models/BUFR\.sv:[0-9.-]+: 'u_csi_rx_top\.u_phy_clk\.u_clkdiv\.g_divide\.div_q' rstsync/unsynchronized: asynchronous reset \{u_clkrst_gen\.u_pll_top\.pll_lock, areset\} is generated in clock u_clkrst_gen\.u_pll_top\.uclk_out1 and resets 1 flip-flop bit of clock cam_dphy_clk 

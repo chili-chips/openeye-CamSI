@@ -130,6 +130,7 @@ glbl glbl();
 // CSI_RX
 //--------------------------------
    logic           csi_byte_clk;
+   logic           csi_byte_rst;     // reset in csi_byte_clk
    lane_raw_data_t csi_word_data;
    logic           csi_word_valid;
    logic           csi_in_line, csi_in_frame;   
@@ -145,6 +146,7 @@ glbl glbl();
 
      //CSI to internal video pipeline     
       .csi_byte_clk           (csi_byte_clk),   //o
+      .csi_byte_rst           (csi_byte_rst),   //o
       .csi_unpack_raw_dat     (csi_word_data),  //o'lane_raw_data_t
       .csi_unpack_raw_dat_vld (csi_word_valid), //o
 
@@ -168,7 +170,7 @@ glbl glbl();
    )
    u_isp (
       .clk        (csi_byte_clk),   //i           
-      .rst        (reset),          //i
+      .rst        (csi_byte_rst),   //i
 
       .data_in    (csi_word_data),  //i'lane_raw_data_t
       .data_valid (csi_word_valid), //i  
@@ -190,7 +192,7 @@ glbl glbl();
    rgb2hdmi u_rgb2hdmi (
      //from/to CSI and RGB block
       .csi_clk      (csi_byte_clk),   //i           
-      .reset        (reset),          //i
+      .reset        (csi_byte_rst),   //i
 
       .csi_in_line  (csi_in_line),    //i  
       .csi_in_frame (csi_in_frame),   //i  

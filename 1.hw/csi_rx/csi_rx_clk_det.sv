@@ -51,8 +51,9 @@ module csi_rx_clk_det (
    input  logic byte_clock, // external byte clock that's subject to detection
 
    input  logic reset_in,   // active1 asynchronous reset in
-   input  logic enable,     // active1 enable
+   input  logic enable,     // active1 enable, from another clock
 
+   output logic enable_sync,// enable in byte_clock
    output logic reset_out   // active1 reset out to ISERDESs
 );
 
@@ -60,7 +61,9 @@ module csi_rx_clk_det (
 // Detection of BYTE_CLOCK:
 //  Reset in-between frames, by detecting the loss of byte_clock
 //--------------------------------------------------
+   (* ASYNC_REG = "TRUE" *)
    logic [1:0] byte_clk_demet; // 2-stage demet
+   logic       byte_clk_last;  // byte_clk_demet[1], one ref_clock earlier
    logic [3:0] byte_clk_cnt;
    logic       byte_clk_fail;
 
@@ -80,10 +83,12 @@ module csi_rx_clk_det (
 
    always_ff @(posedge ref_clock) begin
       byte_clk_demet <= {byte_clk_demet[0], byte_clock};
-      
+      byte_clk_last  <= byte_clk_demet[1];
+
       // reset counter whenever two consecutive samples are
-      //  different, i.e. when whenever byte_clock toggles
-      if (^byte_clk_demet == 1'b1) begin
+      //  different, i.e. whenever byte_clock toggles (the samples
+      //  after the demet: its first stage can be metastable)
+      if (byte_clk_last != byte_clk_demet[1]) begin
          byte_clk_cnt <= '0;
       end 
       else if (byte_clk_fail == 1'b0) begin
@@ -94,14 +99,38 @@ module csi_rx_clk_det (
 
 //--------------------------------------------------
 // keep ISERDES in reset until 3 good byte_clock cycles are detected
+//  (2 more for the synchronizer of byte_clk_fail)
 //--------------------------------------------------
    logic [1:0] rst_cnt;
 
-   always_ff @(posedge byte_clk_fail or posedge byte_clock) begin
-      if (byte_clk_fail == 1'b1) begin
+   // byte_clk_fail comes from ref_clock: asserted at once, released
+   // on byte_clock
+   logic byte_clk_fail_sync;
+
+   cdc_sync #(
+      .RST_VAL (1'b1)
+   )
+   u_fail_sync (
+      .clk  (byte_clock),        //i
+      .arst (byte_clk_fail),     //i
+      .d    (1'b0),              //i
+      .q    (byte_clk_fail_sync) //o
+   );
+
+   // enable comes from another clock: a level, synchronized in the reset
+   // of rst_cnt
+   cdc_sync u_enable_sync (
+      .clk  (byte_clock),         //i
+      .arst (byte_clk_fail_sync), //i
+      .d    (enable),             //i
+      .q    (enable_sync)         //o
+   );
+
+   always_ff @(posedge byte_clk_fail_sync or posedge byte_clock) begin
+      if (byte_clk_fail_sync == 1'b1) begin
          rst_cnt <= '0;
-      end 
-      else if ({enable, reset_out} == 2'b11) begin
+      end
+      else if ({enable_sync, reset_out} == 2'b11) begin
          rst_cnt <= 2'(rst_cnt + 2'd1);
       end
    end
