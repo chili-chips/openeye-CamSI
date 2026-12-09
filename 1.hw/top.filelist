@@ -47,10 +47,7 @@ ${HW_SRC}/csi_rx/csi_rx_12bit_unpack.sv
 ${HW_SRC}/csi_rx/csi_rx_top.sv
 
 #---ISP
-${HW_SRC}/isp/raw2rgb_8.sv
-${HW_SRC}/isp/raw2rgb_10.sv
-${HW_SRC}/isp/raw2rgb_12.sv
-#${HW_SRC}/isp/raw2rgb.14.sv
+${HW_SRC}/isp/raw2rgb.sv
 ${HW_SRC}/isp/isp_top.sv
 
 

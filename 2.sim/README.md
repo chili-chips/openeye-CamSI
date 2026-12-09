@@ -93,9 +93,9 @@ The Xilinx primitives come from `2.sim/verilator/models/xilinx.unisim.CHILI.v` (
      - `line_length` and `frame_length`: Define the resolution of the simulated frames (e.g., 1280x720 or 1920x1080).
      - `fps_Hz`: Frames per second (e.g., 60 Hz).
   - The lane count, bit depth and resolution follow the build (`top_pkg.sv`). The checks model the default 2-lane RAW8 build.
-  - Checks, each line being the same incrementing pattern:
+  - Each line of each frame carries its own random bytes (`line_bytes`, the same in every run). Checks:
      - CSI-Rx: every received line equals the sent bytes.
-     - ISP: the de-Bayer output equals a model of `raw2rgb_8` (from the second frame on: the first pixels of a line read the line buffer while it is written, so they show the previous frame).
+     - ISP: every output line, all its pixels, equals `debayer_model`, written from the de-Bayer spec in the header of [`raw2rgb.sv`](../1.hw/isp/raw2rgb.sv): lines 1 to N-2 of every frame, the first frame too.
      - FIFO: HDMI reads the pixels the ISP wrote, in order.
      - HDMI: 1280 visible pixels per line (except a line cut by the restart at a camera frame start), video not constant.
   - Further details and discussions about this test can be found in [Issue #19](https://github.com/chili-chips-ba/openeye-CamSI/issues/19).

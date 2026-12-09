@@ -5,6 +5,7 @@
 import hashlib
 import json
 import os
+import random
 
 import cocotb
 from cocotb.clock import Clock
@@ -221,78 +222,80 @@ class VideoMonitor:
          blank_q = blank
 
 
-def debayer_model(raw, num_lines):
+def line_bytes(frame, line, width):
+   """The payload of a line: random, but the same in every run."""
+   rng = random.Random(f'{frame}/{line}')
+   return [rng.randrange(256) for _ in range(width)]
+
+
+CFA = 'BGGR'  # colour at (x, y): CFA[2 * (y % 2) + x % 2]; line 0 of a frame is y = 0
+
+def debayer_model(img, pix_w=8):
    """
-   raw2rgb_8 (2 lanes, PUZHI) on identical lines of raw pairs raw[k] (lane 0 =
-   lane 1 = v_k). The line buffer misses the first pair of a line (the cycle
-   that sets 'writing' does not write), so it holds w_k = v_k+1 at k < L-1.
-   Returns, per line read, the expected ISP pixels 2..2L-3: pixel 2j+1 is
-   the even formula on (w_j-1, w_j), pixel 2j+2 the odd one on (w_j, w_j+1).
-   Not modelled: pixels 0, 1 (the previous line's registers) and 2L-2, 2L-1
-   (entries L-1 and L, not written). The first pairs of a line read the line
-   buffer that is being written in the same clocks, so they hold the line
-   of the previous frame: the model fits from the second frame on.
+   The de-Bayer of the ISP, from its spec (raw2rgb.sv header), on a frame
+   img[y][x] of raw pixels. Returns lines 1 to N-2, the ones output, each
+   W pixels {B,G,R} (top_pkg PUZHI: B in the high byte).
+   For each colour, from the 3x3 window around the pixel:
+    - R or B at a site of that colour: the sample itself
+    - otherwise the mean (truncated) of that colour's samples in the
+      window other than the centre (G at a G site: its 4 diagonals)
+   then the low pix_w-8 bits are dropped. Columns outside the line mirror
+   about the edge pixel: -1 is 1, W is W-2.
    """
-   def rgb(case, odd, a, b):
-      # all line buffers hold the same line: line*_x0 = a, line*_x1 = b
-      q = lambda x: x >> 2
-      if case in (3, 1):   # lines 0/1/2 and 0/2/3
-         if not odd: r, g, bl = (a>>1)+(b>>1), 2*q(a)+2*q(b), 2*(a>>1)
-         else:       r, g, bl = b, q(a)+3*q(b), 2*q(a)+2*q(b)
-      else:                # lines 1/2/3 and 0/1/3
-         if not odd: r, g, bl = 2*q(a)+2*q(b), 3*q(a)+q(b), a
-         else:       r, g, bl = 2*(b>>1), 2*q(a)+2*q(b), (a>>1)+(b>>1)
-      return ((bl & 0xFF) << 16) | ((g & 0xFF) << 8) | (r & 0xFF)  # {B,G,R}
-
-   L = len(raw)
-   v = raw[1:]
-   lines, case = [], 3   # line_not_read starts at 3 in each frame
-   for _ in range(num_lines):
-      px = []
-      for idx in range(2, 2 * L - 2):
-         if idx % 2 == 0:
-            j = (idx - 2) // 2
-            px.append(rgb(case, True, v[j], v[j+1]))
-         else:
-            j = (idx - 1) // 2
-            px.append(rgb(case, False, v[j-1], v[j]))
-      lines.append(px)
-      case = (case + 1) % 4
-   return lines
+   n, w = len(img), len(img[0])
+   colour = lambda x, y: CFA[2 * (y % 2) + x % 2]
+   mirror = lambda x: 1 if x < 0 else w - 2 if x >= w else x
+   out = []
+   for y in range(1, n - 1):
+      line = []
+      for x in range(w):
+         ch = {}
+         for c in 'RGB':
+            if c == colour(x, y) and c != 'G':
+               v = img[y][x]
+            else:
+               near = [img[y + dy][mirror(x + dx)]
+                       for dy in (-1, 0, 1) for dx in (-1, 0, 1)
+                       if (dx, dy) != (0, 0) and colour(x + dx, y + dy) == c]
+               v = sum(near) // len(near)
+            ch[c] = v >> (pix_w - 8)
+         line.append((ch['B'] << 16) | (ch['G'] << 8) | ch['R'])
+      out.append(line)
+   return out
 
 
-def check_frames(mon, raw_line, lines_per_frame, frames, tag):
-   """Checks the last 'frames' frames; returns the summary."""
+def check_frames(mon, frames, lines_per_frame, width, tag):
+   """
+   Checks the last len(frames) frames received, which are the frames
+   numbered 'frames' of line_bytes; returns the summary.
+   """
    errors = []
-   L = len(raw_line)
-   exp_word = [(v << 8) | v for v in raw_line]
+   imgs = [[line_bytes(f, y, width) for y in range(lines_per_frame)] for f in frames]
 
-   # CSI-Rx
-   n_csi = frames * lines_per_frame
+   # CSI-Rx: 2 lanes, byte 2k in the low byte of word k
+   n_csi = len(frames) * lines_per_frame
    csi = mon.csi_lines[-n_csi:]
    if len(csi) < n_csi:
       errors.append(f'CSI: {len(csi)} lines received, {n_csi} sent')
-   for i, ln in enumerate(csi):
-      if ln != exp_word:
-         bad = next((k for k in range(min(len(ln), L)) if ln[k] != exp_word[k]), None)
+   exp_csi = [[b[k] | (b[k + 1] << 8) for k in range(0, width, 2)] for img in imgs for b in img]
+   for i, (ln, exp) in enumerate(zip(csi, exp_csi[-len(csi):] if csi else [])):
+      if ln != exp:
+         bad = next((k for k in range(min(len(ln), len(exp))) if ln[k] != exp[k]), None)
          errors.append(f'CSI line {i}: {len(ln)} words, first difference at {bad}')
 
-   # ISP: lines 2.. of a frame are read (rgb_valid once the line count,
-   # counted at each line start, reaches 3); not the first frame of the
-   # simulation (see debayer_model)
+   # ISP: lines 1 to N-2 of each frame, every pixel
    isp_per_frame = lines_per_frame - 2
-   model = debayer_model(raw_line, isp_per_frame)
-   n_isp = min(frames, mon.csi_frames - 1) * isp_per_frame
-   isp = mon.isp_lines[-n_isp:] if n_isp > 0 else []
-   if n_isp <= 0:
-      errors.append('ISP: not checked, it needs two frames')
-   for i, ln in enumerate(isp):
-      exp = model[i % isp_per_frame]
-      if len(ln) != 2 * L:
-         errors.append(f'ISP line {i}: {len(ln)} pixels, {2*L} expected')
-      elif ln[2:2*L-2] != exp:
-         bad = next(k for k in range(len(exp)) if ln[2+k] != exp[k])
-         errors.append(f'ISP line {i}: pixel {bad+2} = {ln[2+bad]:06x}, model {exp[bad]:06x}')
+   exp_isp = [ln for img in imgs for ln in debayer_model(img)]
+   isp = mon.isp_lines[-len(exp_isp):]
+   if len(isp) < len(exp_isp):
+      errors.append(f'ISP: {len(isp)} lines, {len(exp_isp)} expected')
+   for i, (ln, exp) in enumerate(zip(isp, exp_isp[-len(isp):] if isp else [])):
+      if len(ln) != width:
+         errors.append(f'ISP line {i}: {len(ln)} pixels, {width} expected')
+      elif ln != exp:
+         bad = [k for k in range(width) if ln[k] != exp[k]]
+         errors.append(f'ISP line {i} (frame line {i % isp_per_frame + 1}): {len(bad)} pixels '
+                       f'differ, first {bad[0]}: {ln[bad[0]]:06x}, model {exp[bad[0]]:06x}')
 
    # FIFO: in each reset epoch, HDMI pops a prefix of what the ISP pushed
    n_push = sum(len(p) for p in mon.pushes)
@@ -421,11 +424,10 @@ async def csi_setup(dut):
       dinvert=dinvert,
       raw=raw,
       uniform_data=False,
-      start_value=0x01
+      line_data=lambda f, y: line_bytes(f, y, resolution_width)
    )
    assert num_lane == 2 and raw == 8, 'the checks model the 2-lane RAW8 build'
-   raw_line = [(0x01 + k) & 0xFF for k in range(resolution_width // num_lane)]
-   return csi, raw_line
+   return csi, resolution_width
 
 
 CSI_LINES  = int(os.environ.get('CSI_LINES', '12'))   # lines per frame
@@ -435,7 +437,7 @@ DRAIN_US   = 40  # two HDMI lines, to empty the FIFO
 
 @cocotb.test() #CSI to HDMI
 async def test_1(dut):
-   csi, raw_line = await csi_setup(dut)
+   csi, width = await csi_setup(dut)
    mon = VideoMonitor(dut)
    await csi.run(CSI_FRAMES, CSI_LINES)
    await Timer(DRAIN_US, unit='us')
@@ -443,7 +445,7 @@ async def test_1(dut):
       with open(os.environ['CSI_DUMP'], 'w') as fh:
          json.dump({'isp': mon.isp_lines, 'pushes': mon.pushes, 'pops': mon.pops,
                     'hdmi': mon.hdmi_lines}, fh)
-   report(dut, check_frames(mon, raw_line, CSI_LINES, CSI_FRAMES, 'test_1'))
+   report(dut, check_frames(mon, range(CSI_FRAMES), CSI_LINES, width, 'test_1'))
 
 
 @cocotb.test() #CSI to HDMI, camera disabled and reset in a frame
@@ -453,7 +455,7 @@ async def test_2(dut):
    with areset in line 2 (cam_en drops with it and comes back after
    clkrst_gen's delay); frame 4 must come through clean.
    """
-   csi, raw_line = await csi_setup(dut)
+   csi, width = await csi_setup(dut)
    mon = VideoMonitor(dut)
    line_ns = (csi.line_length / csi.num_lane + csi.line_blank) * 8 * csi.period_ns
    cam_en = dut.u_clkrst_gen.cam_en
@@ -486,6 +488,6 @@ async def test_2(dut):
    await Timer(round(2 * line_ns), unit='ns')
    await csi.run(1, CSI_LINES)
    await Timer(DRAIN_US, unit='us')
-   summary = check_frames(mon, raw_line, CSI_LINES, 1, 'test_2')
+   summary = check_frames(mon, [csi.frame - 1], CSI_LINES, width, 'test_2')
    summary['events_ns'] = log
    report(dut, summary)

@@ -2,8 +2,15 @@ import cocotb
 from cocotb.triggers import Timer
 
 class CSI:
-   def __init__(self, dut, signal, period_ns, fps_Hz, line_length, frame_length, frame_blank, num_lane, dinvert, raw=8, uniform_data=True, start_value=0x00):
+   def __init__(self, dut, signal, period_ns, fps_Hz, line_length, frame_length, frame_blank, num_lane, dinvert, raw=8, uniform_data=True, start_value=0x00, line_data=None):
+      """
+      line_data: optional function (frame, line) -> the payload bytes of
+      that line (line_length bytes); frame and line count from 0.
+      """
       self.dut          = dut
+      self.line_data    = line_data
+      self.frame        = 0
+      self.line         = 0
       self.signal       = signal
       self.period_ns    = period_ns
       self.fps_Hz       = fps_Hz
@@ -194,6 +201,16 @@ class CSI:
          await self.send_data_pattern(data, data, data, data, int(self.line_length/self.num_lane))
          await self.send_data_pattern(0x00, 0x00, 0x00, 0x00, self.line_blank)
          
+   async def send_payload(self, data):
+      """
+      Coroutine to send payload bytes in CSI-2 order: byte k on lane k % num_lane.
+      """
+      assert len(data) == self.line_length
+      n = self.num_lane
+      for k in range(0, len(data), n):
+         b = [self.invert_byte(data[k + i] & 0xFF, i) for i in range(n)]
+         await self.send_combined_bytes(*reversed(b))  # the last lane first
+
    async def send_line(self, data):
       """
       Coroutine to send a line of data.
@@ -208,7 +225,9 @@ class CSI:
          await self.send_data_pattern(length_low, 0x28, repeat_count=1)  # Start of long packet - START OF LINE
          await self.send_data_pattern(ecc, length_high, repeat_count=1)
          
-         if self.uniform_data:
+         if self.line_data is not None:
+            await self.send_payload(self.line_data(self.frame, self.line))
+         elif self.uniform_data:
             await self.send_data_pattern(data, data, repeat_count=int(self.line_length/self.num_lane)) # DATA
          else:
             await self.send_incrementing_data(self.start_value, repeat_count=int(self.line_length/self.num_lane)) #DATA
@@ -219,7 +238,9 @@ class CSI:
          await self.send_data_pattern(0xB8, 0xB8, 0xB8, 0xB8, 1)
          await self.send_data_pattern(ecc, length_high, length_low, 0x28, 1)
 
-         if self.uniform_data:
+         if self.line_data is not None:
+            await self.send_payload(self.line_data(self.frame, self.line))
+         elif self.uniform_data:
             await self.send_data_pattern(data, data, data, data, repeat_count=int(self.line_length/self.num_lane)) # DATA
          else:
             await self.send_incrementing_data(self.start_value, repeat_count=int(self.line_length/self.num_lane)) #DATA
@@ -236,9 +257,11 @@ class CSI:
       for i in range(num_lines):  # (self.frame_length + self.frame_blank) for a full frame
          if i > 2:        # (self.frame_length - 1) instead of 2
             line_data = 0x11
+         self.line = i
          await self.send_line(line_data)
 
       await self.end_frame()
+      self.frame += 1
 
    async def run(self, num_frames, num_lines=5):
       """

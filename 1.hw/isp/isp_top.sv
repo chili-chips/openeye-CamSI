@@ -62,14 +62,7 @@ module isp_top
 // Debayer ISP function
 //---------------------------------
 
-`ifdef RAW8
-   raw2rgb_8 
-`elsif RAW10
-   raw2rgb_10
-`else
-   raw2rgb_12
-`endif
-     
+   raw2rgb
   #(
       .LINE_LENGTH (LINE_LENGTH),      // number of data entries per line
       .RGB_WIDTH   (RGB_WIDTH)         // width of RGB data (24-bit)
