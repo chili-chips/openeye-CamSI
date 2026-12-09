@@ -26,7 +26,7 @@ module axis_data_fifo #(
 //-------------------------
 
 //__SCLK
-   logic srst_n_sclk, srst_n_sclk_0;
+   (* ASYNC_REG = "TRUE" *) logic srst_n_sclk, srst_n_sclk_0;
 
    always_ff @(negedge s_axis_aresetn or posedge s_axis_aclk) begin
       if (s_axis_aresetn == 1'b0) begin
@@ -39,7 +39,7 @@ module axis_data_fifo #(
 
 
 //__MCLK
-   logic srst_n_mclk, srst_n_mclk_0;
+   (* ASYNC_REG = "TRUE" *) logic srst_n_mclk, srst_n_mclk_0;
 
    always_ff @(negedge s_axis_aresetn or posedge m_axis_aclk) begin
       if (s_axis_aresetn == 1'b0) begin

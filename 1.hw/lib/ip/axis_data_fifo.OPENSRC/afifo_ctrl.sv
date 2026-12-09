@@ -45,10 +45,14 @@ module afifo_ctrl #(
     
    typedef logic [AW:0] ptr_t;
    
-   ptr_t  wgray, wbin, wq2_rgray, wq1_rgray,
-          rgray, rbin, rq2_wgray, rq1_wgray,
+   ptr_t  wgray, wbin,
+          rgray, rbin,
           wgray_next,  wbin_next,
           rgray_next,  rbin_next;
+
+   // the Gray pointers of the other side, two flops each
+   (* ASYNC_REG = "TRUE" *) ptr_t wq2_rgray, wq1_rgray;
+   (* ASYNC_REG = "TRUE" *) ptr_t rq2_wgray, rq1_wgray;
 
 
    /////////////////////////////////////////////

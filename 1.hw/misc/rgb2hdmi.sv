@@ -192,10 +192,37 @@ module rgb2hdmi
 
 
 //--------------------------------
+// AsyncFIFO reset: while neither side is in a frame
+//--------------------------------
+// Made in hdmi_clk, which always runs (the camera clock can stop between
+// frames), from csi_in_frame synchronized and hdmi_frame, and registered:
+// an asynchronous reset must not glitch. The FIFO asserts it at once in both
+// clocks and releases it in each through two flops (axis_data_fifo)
+   logic csi_in_frame_pix;  // csi_in_frame in hdmi_clk
+   logic fifo_aresetn;
+
+   cdc_sync u_frame_sync (
+      .clk  (hdmi_clk),         //i
+      .arst (hdmi_srst),        //i
+      .d    (csi_in_frame),     //i
+      .q    (csi_in_frame_pix)  //o
+   );
+
+   always_ff @(posedge hdmi_clk or posedge hdmi_srst) begin
+      if (hdmi_srst == 1'b1) begin
+         fifo_aresetn <= 1'b0;
+      end
+      else begin
+         fifo_aresetn <= csi_in_frame_pix | hdmi_frame;
+      end
+   end
+
+
+//--------------------------------
 // AsyncFIFO
 //--------------------------------
    axis_data_fifo u_afifo(
-      .s_axis_aresetn (csi_in_frame | hdmi_frame), //i
+      .s_axis_aresetn (fifo_aresetn), //i
 
      //FIFO Write side: Camera 
       .s_axis_aclk    (csi_clk),     //i
