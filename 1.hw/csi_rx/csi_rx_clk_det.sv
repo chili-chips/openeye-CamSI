@@ -81,18 +81,25 @@ module csi_rx_clk_det (
       end
    end
 
-   always_ff @(posedge ref_clock) begin
-      byte_clk_demet <= {byte_clk_demet[0], byte_clock};
-      byte_clk_last  <= byte_clk_demet[1];
+   always_ff @(posedge reset_in_demet or posedge ref_clock) begin
+      if (reset_in_demet == 1'b1) begin
+         byte_clk_demet <= '0;
+         byte_clk_last  <= 1'b0;
+         byte_clk_cnt   <= '0;
+      end
+      else begin
+         byte_clk_demet <= {byte_clk_demet[0], byte_clock};
+         byte_clk_last  <= byte_clk_demet[1];
 
-      // reset counter whenever two consecutive samples are
-      //  different, i.e. whenever byte_clock toggles (the samples
-      //  after the demet: its first stage can be metastable)
-      if (byte_clk_last != byte_clk_demet[1]) begin
-         byte_clk_cnt <= '0;
-      end 
-      else if (byte_clk_fail == 1'b0) begin
-         byte_clk_cnt <= 4'(byte_clk_cnt + 4'd1);
+         // reset counter whenever two consecutive samples are
+         //  different, i.e. whenever byte_clock toggles (the samples
+         //  after the demet: its first stage can be metastable)
+         if (byte_clk_last != byte_clk_demet[1]) begin
+            byte_clk_cnt <= '0;
+         end
+         else if (byte_clk_fail == 1'b0) begin
+            byte_clk_cnt <= 4'(byte_clk_cnt + 4'd1);
+         end
       end
    end
 
@@ -135,8 +142,13 @@ module csi_rx_clk_det (
       end
    end
 
-   always_ff @(posedge byte_clock) begin
-      reset_out <= (rst_cnt < 2'd2);
+   always_ff @(posedge byte_clk_fail_sync or posedge byte_clock) begin
+      if (byte_clk_fail_sync == 1'b1) begin
+         reset_out <= 1'b1;
+      end
+      else begin
+         reset_out <= (rst_cnt < 2'd2);
+      end
    end
 
 endmodule: csi_rx_clk_det

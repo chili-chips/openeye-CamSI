@@ -129,30 +129,36 @@ module csi_rx_align_word
       word_dly_1  <= word_in;
       word_dly_2  <= word_dly_1;
 
-      valid_dly_1 <= valid_in;
-      valid_dly_2 <= valid_dly_1;
-
       if (reset == 1'b1) begin
-         valid     <= '0;
-      end 
-      else if (enable == 1'b1) begin
-         if ({valid_in_all, valid, wait_for_sync} == 3'b101) begin
-            valid <= 1'b1;
+         valid_dly_1 <= '0;
+         valid_dly_2 <= '0;
+         valid       <= '0;
+         valid_out   <= 1'b0;
+      end
+      else begin
+         valid_dly_1 <= valid_in;
+         valid_dly_2 <= valid_dly_1;
+         valid_out   <= valid;
 
-            for (int i = 0; i <= NUM_LANE-1; i++) begin
-               if (valid_dly_2[i] == 1'b1) begin
-                  taps[i] <= 2'd2;
-               end 
-               else if (valid_dly_1[i] == 1'b1) begin
-                  taps[i] <= 2'd1;
-               end 
-               else begin
-                  taps[i] <= 2'd0;
+         if (enable == 1'b1) begin
+            if ({valid_in_all, valid, wait_for_sync} == 3'b101) begin
+               valid <= 1'b1;
+
+               for (int i = 0; i <= NUM_LANE-1; i++) begin
+                  if (valid_dly_2[i] == 1'b1) begin
+                     taps[i] <= 2'd2;
+                  end
+                  else if (valid_dly_1[i] == 1'b1) begin
+                     taps[i] <= 2'd1;
+                  end
+                  else begin
+                     taps[i] <= 2'd0;
+                  end
                end
             end
-         end 
-         else if (packet_done == 1'b1) begin
-            valid <= 1'b0;
+            else if (packet_done == 1'b1) begin
+               valid <= 1'b0;
+            end
          end
       end
 
@@ -164,8 +170,6 @@ module csi_rx_align_word
             default: word_out[i] <= word_in   [i];
          endcase
       end
-
-      valid_out <= valid;
 
    end: ff
    

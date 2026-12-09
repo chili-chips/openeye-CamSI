@@ -82,6 +82,7 @@ module rgb2hdmi
       if (reset == 1'b1) begin         
          csi_in_line_dly  <= 1'b0;
          csi_in_frame_dly <= 1'b0;
+         csi_in_frame_dl2 <= 1'b0;
          csi_line_count   <= '0;
 `ifdef OV2740
          csi_frame_count  <= '0;
