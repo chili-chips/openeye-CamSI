@@ -87,14 +87,14 @@ module csi_rx_top
    );
 
    csi_rx_clk_det u_clk_det (
-      .ref_clock  (ref_clock),      //i 
-      .byte_clock (csi_byte_clk),   //i 
+      .ref_clock   (ref_clock),      //i 
+      .byte_clock  (csi_byte_clk),   //i 
 
-      .reset_in   (reset),          //i
-      .enable     (cam_en),         //i: clk_100
+      .reset_in    (reset),          //i
+      .enable      (cam_en),         //i: clk_100
 
-      .enable_sync(cam_en_byte),    //o: cam_en in the byte clock
-      .reset_out  (csi_reset)       //o
+      .enable_sync (cam_en_byte),    //o: cam_en in the byte clock
+      .reset_out   (csi_reset)       //o
    );
 
 //--------------------------------

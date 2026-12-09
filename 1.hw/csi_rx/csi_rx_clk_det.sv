@@ -47,14 +47,14 @@
 // verilator lint_off SYNCASYNCNET
 
 module csi_rx_clk_det (
-   input  logic ref_clock,  // ref.clock, MUST NOT BE SYNCHRONISED to ext_clock
-   input  logic byte_clock, // external byte clock that's subject to detection
+   input  logic ref_clock,   // ref.clock, MUST NOT BE SYNCHRONISED to ext_clock
+   input  logic byte_clock,  // external byte clock that's subject to detection
 
-   input  logic reset_in,   // active1 asynchronous reset in
-   input  logic enable,     // active1 enable, from another clock
+   input  logic reset_in,    // active1 asynchronous reset in
+   input  logic enable,      // active1 enable, from another clock
 
-   output logic enable_sync,// enable in byte_clock
-   output logic reset_out   // active1 reset out to ISERDESs
+   output logic enable_sync, // enable in byte_clock
+   output logic reset_out    // active1 reset out to ISERDESs
 );
 
 //--------------------------------------------------
