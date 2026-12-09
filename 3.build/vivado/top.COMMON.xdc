@@ -33,6 +33,18 @@ create_generated_clock -name cam_byte_clk -source [get_pins u_csi_rx_top/u_phy_c
 # the asynchronous FIFO of rgb2hdmi
 set_clock_groups -name cam_async -asynchronous -group [get_clocks {cam_dphy_clk cam_byte_clk}]
 
+# rgb2hdmi's asynchronous FIFO (afifo_ctrl.sv): each side takes the other's
+# Gray-coded pointer through two flops. The clock group above removes the
+# timing of these paths; a Gray pointer still needs its bits to arrive within
+# one period of the faster of the two clocks, or a reader can see two bits
+# change at once. The bound comes from the clocks themselves: the byte clock
+# (8.76 ns for 2-lane CSI) and the pixel clock (13.47 ns at 720p60, 7.48 ns
+# at 1080p60)
+set afifo u_rgb2hdmi/u_afifo/u_afifo_ctrl
+set afifo_skew [expr {min([get_property PERIOD [get_clocks -of_objects [get_cells $afifo/wgray_reg[0]]]], [get_property PERIOD [get_clocks -of_objects [get_cells $afifo/rgray_reg[0]]]])}]
+set_bus_skew -from [get_cells $afifo/rgray_reg[*]] -to [get_cells $afifo/wq1_rgray_reg[*]] $afifo_skew
+set_bus_skew -from [get_cells $afifo/wgray_reg[*]] -to [get_cells $afifo/rq1_wgray_reg[*]] $afifo_skew
+
 #-------------------------------------------------------------------------
 # Async
 #set_false_path -from [get_pins u_clkrst_gen/u_pll_top/srst_reg/C] #               -to   [get_pins u_csi_rx_top/u_clk_det/byte_clk_fail_reg/PRE]
