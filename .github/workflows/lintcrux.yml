@@ -149,7 +149,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      CHECKRTL_SHA: 17fbba4a  # chipsalliance/uhdm2rtlil, 2026-12-08
+      CHECKRTL_SHA: 805c2dcf  # chipsalliance/uhdm2rtlil, 2026-12-10
     steps:
       - uses: actions/checkout@v7
 

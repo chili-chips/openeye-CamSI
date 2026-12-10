@@ -21,7 +21,7 @@ This is a brief description of our cocoTB sim setup, with instructions on how to
   - Selects the simulator: `verilator` (default) or `icarus`.
     
 - **TESTCASE**:
-  - The test to run: `test_0`, `test_1` or `test_2` (default: `test_0`).
+  - The test to run: `test_0` to `test_5` (default: `test_0`).
 
 - **CSI_LINES**, **CSI_FRAMES**:
   - Lines per CSI frame (default: `12`) and frames (default: `2`) of `test_1`. `test_2` sends 4 frames of `CSI_LINES`.
@@ -33,7 +33,7 @@ This is a brief description of our cocoTB sim setup, with instructions on how to
 
 ## Running the Simulation
 
-Requirements: cocotb 2.x, and Verilator 5 or Icarus Verilog 12 or newer. Both run all three tests.
+Requirements: cocotb 2.x, and Verilator 5 or Icarus Verilog 12 or newer. Both run `test_0` to `test_2`; `test_3` to `test_5` were run with Verilator.
 
 Run from `2.sim/cocotb/top`:
 
@@ -98,6 +98,7 @@ The Xilinx primitives come from `2.sim/verilator/models/xilinx.unisim.CHILI.v` (
      - ISP: every output line, all its pixels, equals `debayer_model`, written from the de-Bayer spec in the header of [`raw2rgb.sv`](../1.hw/isp/raw2rgb.sv): lines 1 to N-2 of every frame, the first frame too.
      - FIFO: HDMI reads the pixels the ISP wrote, in order.
      - HDMI: 1280 visible pixels per line (except a line cut by the restart at a camera frame start), video not constant.
+     - CSI-2: the monitor (below) finds no error, and counts the FS, FE and line packets sent.
   - Further details and discussions about this test can be found in [Issue #19](https://github.com/chili-chips-ba/openeye-CamSI/issues/19).
     
 - **Waves**:
@@ -110,8 +111,26 @@ The Xilinx primitives come from `2.sim/verilator/models/xilinx.unisim.CHILI.v` (
 
 - Frame 1 clean; in frame 2, `cam_en` goes low for one line; in frame 3, `areset` pulses (the camera is disabled until `clkrst_gen` enables it again); frame 4 must pass the `test_1` checks.
 
+### CSI-2 camera model and monitor
+
+The camera model (`cocotbext_csi.py`) sends compliant CSI-2 ([issue #1](https://github.com/chili-chips/openeye-CamSI/issues/1)):
+- Data type of the format: RAW8 0x2A (RAW6 0x28 to RAW14 0x2D), FS 0x00, FE 0x01 (with a frame number), embedded data 0x12.
+- CRC-16 footer on long packets: x^16+x^12+x^5+1, seed 0xFFFF, bytes LSB first, sent LSB byte first. Checked against the two checksum examples of the CSI-2 specification (CRC 0x00F0 and 0xE569).
+- One D-PHY HS burst per packet on every data lane: LP-11, LP-01, LP-00, HS-zero, sync 0xB8, packet, HS-trail, LP-11, with timings inside the D-PHY limits. P and N are single-ended 1-bit levels. A line lasts as long as before.
+
+The receiver's ports are differential only (`IBUFDS`; its model is `O = I & ~IB`), with no LP input. It sees LP-11, LP-01 and LP-00 as 0, like the HS-zero. The clock lane stays continuous HS, which CSI-2 allows and the receiver needs for its byte clock.
+
+The monitor (`csi_monitor.py`, no code shared with the model) decodes the lanes at `top`'s pins and checks: the LP/SoT sequence and its timings, the sync byte, HS-trail and EoT, header ECC, the data type of the build's format, the CRC footer, FS/FE order and frame numbers. It cannot tell LP-01 from HS-0 by level (both are P=0, N=1), only by the sequence. The receiver itself does not check the data type or the CRC.
+
+### `test_3`, `test_4`, `test_5` - monitor negative tests
+
+The model sends 1 frame of 2 lines with a fault in every line packet. Each test passes only if the monitor raises that error and no other:
+- `test_3`: data type 0x28 (RAW6) for RAW8: `CsiDtError`.
+- `test_4`: one bit flipped in the CRC footer: `CsiCrcError`.
+- `test_5`: one bit flipped in the header ECC: `CsiEccError`.
+
 ### Performance
-A frame of 12 lines is about 0.25 ms of simulated time. `test_0` (2.2 ms) takes about 10 s with Verilator and 40 s with Icarus. `test_1` takes about 20 s with Verilator and 40 s with Icarus, `test_2` about 30 s and 60 s. A full 720-line frame is far longer: keep `CSI_LINES` small.
+A frame of 12 lines is about 0.25 ms of simulated time. `test_0` (2.2 ms) takes about 10 s with Verilator and 40 s with Icarus. `test_1` takes about 20 s with Verilator and 40 s with Icarus, `test_2` about 30 s and 60 s; `test_3` to `test_5` about 1 s each with Verilator. A full 720-line frame is far longer: keep `CSI_LINES` small.
 
 ---
 

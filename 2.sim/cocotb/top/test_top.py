@@ -12,6 +12,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import RisingEdge, Timer, FallingEdge
 from cocotb.utils import get_sim_time
 from cocotbext_csi import CSI
+from csi_monitor import CsiMonitor, CsiDtError, CsiCrcError, CsiEccError
 
 import fpga_pll
 
@@ -394,7 +395,7 @@ async def csi_setup(dut):
    if num_lane == 4:
       diff_clock_period_ns = 1.388
       raw = 12
-      dinvert = [0, 0, 0, 1]
+      dinvert = [1, 0, 0, 0]  # dinvert[i]: lane i, as top_pkg DINVERT = 4'b0001
       resolution_width = 1920
       resolution_height = 1080
    elif num_lane == 2:
@@ -434,17 +435,62 @@ CSI_FRAMES = int(os.environ.get('CSI_FRAMES', '2'))
 DRAIN_US   = 40  # two HDMI lines, to empty the FIFO
 
 
+def csi_monitor(dut, csi):
+   """The CSI-2 monitor on top's lanes, for the build's lanes and format."""
+   return CsiMonitor(dut.cam_dphy_clk, dut.cam_dphy_dat, csi.num_lane, csi.raw, csi.dinvert,
+                     log=dut._log)
+
+
 @cocotb.test() #CSI to HDMI
 async def test_1(dut):
    csi, width = await csi_setup(dut)
    mon = VideoMonitor(dut)
+   csi2 = csi_monitor(dut, csi)
    await csi.run(CSI_FRAMES, CSI_LINES)
    await Timer(DRAIN_US, unit='us')
    if os.environ.get('CSI_DUMP'):
       with open(os.environ['CSI_DUMP'], 'w') as fh:
          json.dump({'isp': mon.isp_lines, 'pushes': mon.pushes, 'pops': mon.pops,
                     'hdmi': mon.hdmi_lines}, fh)
-   report(dut, check_frames(mon, range(CSI_FRAMES), CSI_LINES, width, 'test_1'))
+   summary = check_frames(mon, range(CSI_FRAMES), CSI_LINES, width, 'test_1')
+   # CSI-2 compliance of the camera model, at the pins
+   summary['csi2_packets'] = csi2.counts
+   summary['errors'] += [f'CSI-2 monitor: {m}' for _, m in csi2.errors]
+   sent = {'fs': CSI_FRAMES, 'fe': CSI_FRAMES, 'long': CSI_FRAMES * CSI_LINES}
+   if any(csi2.counts[k] != v for k, v in sent.items()):
+      summary['errors'].append(f'CSI-2 monitor: packets {csi2.counts}, sent {sent}')
+   report(dut, summary)
+
+
+#=========================================================================
+# Negative tests of the CSI-2 monitor: the model sends one fault in every
+# line packet; each test passes only if the monitor raises that error alone
+#=========================================================================
+async def csi_fault(dut, fault):
+   csi, _ = await csi_setup(dut)
+   csi.fault = fault
+   csi2 = csi_monitor(dut, csi)
+   await csi.run(1, 2)
+   await Timer(1, unit='us')
+   csi2.check()
+
+
+@cocotb.test(expect_error=CsiDtError)
+async def test_3(dut):
+   """Wrong data type: RAW6 (0x28) for RAW8."""
+   await csi_fault(dut, 'dt')
+
+
+@cocotb.test(expect_error=CsiCrcError)
+async def test_4(dut):
+   """Bad CRC footer."""
+   await csi_fault(dut, 'crc')
+
+
+@cocotb.test(expect_error=CsiEccError)
+async def test_5(dut):
+   """Bad header ECC."""
+   await csi_fault(dut, 'ecc')
 
 
 @cocotb.test() #CSI to HDMI, camera disabled and reset in a frame

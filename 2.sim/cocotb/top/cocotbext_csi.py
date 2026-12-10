@@ -1,9 +1,62 @@
-import cocotb
+"""
+MIPI CSI-2 camera model: drives the D-PHY data lanes of top (cam_dphy_dat).
+
+Each packet is one D-PHY HS burst on every data lane:
+  LP-11 (stop), LP-01, LP-00 (HS-prepare), HS-zero, sync 0xB8, packet
+  bytes, HS-trail, LP-11.
+Packet bytes go round-robin to the lanes: byte k on lane k % num_lane.
+Long packets carry the data type of the format (DT_RAW) and the CSI-2
+CRC-16 footer.
+
+P and N are single-ended levels, 1 bit each (diff_t: P = bit 1, N = bit 0):
+LP-xy is P = x, N = y; HS-1 is P=1 N=0, HS-0 is P=0 N=1. The clock lane is
+continuous HS (driven by the bench), which CSI-2 allows.
+
+dinvert[i] = 1: lane i has P and N swapped on the board (top_pkg DINVERT
+bit i); the model swaps them, in LP and HS alike.
+
+fault: None (compliant), or for the negative tests, on line packets only:
+  'dt'  RAW6 data type (0x28) for RAW8 (else RAW8's 0x2A)
+  'crc' CRC footer with one bit flipped
+  'ecc' header ECC with one bit flipped
+"""
+
+import math
+
 from cocotb.triggers import Timer
 
+# CSI-2 data types
+DT_FS, DT_FE, DT_EMBEDDED = 0x00, 0x01, 0x12
+DT_RAW = {6: 0x28, 7: 0x29, 8: 0x2A, 10: 0x2B, 12: 0x2C, 14: 0x2D}
+
+# Lane states (P << 1) | N
+LP11, LP01, LP00 = 0b11, 0b01, 0b00
+HS0, HS1 = 0b01, 0b10
+
+SYNC = 0xB8
+
+
+def csi2_crc16(data):
+   """
+   CSI-2 packet footer CRC: x^16+x^12+x^5+1, seed 0xFFFF, bytes LSB first,
+   no final XOR. Sent LSB byte first.
+   """
+   crc = 0xFFFF
+   for b in data:
+      crc ^= b
+      for _ in range(8):
+         crc = (crc >> 1) ^ 0x8408 if crc & 1 else crc >> 1
+   return crc
+
+
+def swap_pn(s):
+   return ((s & 1) << 1) | (s >> 1)
+
+
 class CSI:
-   def __init__(self, dut, signal, period_ns, fps_Hz, line_length, frame_length, frame_blank, num_lane, dinvert, raw=8, uniform_data=True, start_value=0x00, line_data=None):
+   def __init__(self, dut, signal, period_ns, fps_Hz, line_length, frame_length, frame_blank, num_lane, dinvert, raw=8, uniform_data=True, start_value=0x00, line_data=None, fault=None):
       """
+      period_ns: one UI (half the D-PHY clock period).
       line_data: optional function (frame, line) -> the payload bytes of
       that line (line_length bytes); frame and line count from 0.
       """
@@ -13,6 +66,7 @@ class CSI:
       self.line         = 0
       self.signal       = signal
       self.period_ns    = period_ns
+      self.ui_ps        = round(period_ns * 1000)
       self.fps_Hz       = fps_Hz
       self.line_length  = (
                           line_length if raw == 8 else
@@ -25,19 +79,34 @@ class CSI:
       self.num_lane     = num_lane
       self.dinvert      = dinvert
       self.raw          = raw
+      self.dt           = DT_RAW[raw]
+      self.fault        = fault
       self.uniform_data = uniform_data
       self.start_value  = start_value
       self.temp_var     = (1_000_000_000 / fps_Hz) / (8 * period_ns)
       self.line_blank   = int(self.temp_var / (frame_length + frame_blank)) - int(self.line_length / num_lane)
+      # a line (burst and LP-11 after it) lasts as many byte times as before
+      # the LP states were modelled: payload bytes per lane + line_blank
+      self.line_ui      = (int(self.line_length / num_lane) + self.line_blank) * 8
 
-   def invert_byte(self, byte, lane):
-      """
-      Function to invert byte based on the DINVERT setting.
-      """
-      if self.dinvert[lane]:
-         return ~byte & 0xFF
-      return byte
-   
+      # D-PHY HS burst timing, in UIs, with margin over the D-PHY limits
+      # (global operation timing table): T_LPX >= 50 ns; T_HS-PREPARE
+      # 40 ns + 4 UI .. 85 ns + 6 UI; T_HS-PREPARE + T_HS-ZERO >= 145 ns +
+      # 10 UI; T_HS-TRAIL >= max(8 UI, 60 ns + 4 UI); T_HS-EXIT >= 100 ns
+      ui = self.ui_ps / 1000
+      self.n_lpx     = self.n_ui(60)
+      self.n_prepare = self.n_ui(62.5 + 5 * ui)
+      self.n_zero    = self.n_ui(145 + 10 * ui + 20) - self.n_prepare
+      self.n_trail   = self.n_ui(max(8 * ui, 60 + 4 * ui) + 10)
+      self.n_exit    = self.n_ui(120)
+
+      self.lp11      = (1 << (2 * num_lane)) - 1  # all lanes LP-11
+      self.started   = False
+      self.signal.value = self.lp11
+
+   def n_ui(self, ns):
+      return math.ceil(ns * 1000 / self.ui_ps)
+
    def calculate_ecc(self, byte1, byte2, byte3):
       """
       Calculate the ECC for the given three bytes.
@@ -67,44 +136,77 @@ class CSI:
 
       return ecc
 
-   async def send_combined_bytes(self, byte0, byte1, byte2=0x00, byte3=0x00):
-      """
-      Coroutine to send two or four bytes combined on the differential signal.
-      The bytes are decomposed into bits, and each bit is mapped to a lane.
-      For differential signaling, each bit has a positive and a negative component.
-      """
-      for bit in range(8):
-         bit_a = (byte0 >> bit) & 0x1
-         bit_b = ~bit_a & 0x1
-         bit_c = (byte1 >> bit) & 0x1
-         bit_d = ~bit_c & 0x1
+   #---------------------------------------------------------------------
+   # D-PHY: lane states of one HS burst, and driving them
+   #---------------------------------------------------------------------
+   def burst(self, packet):
+      """The pin values (all lanes) of one HS burst, one per UI."""
+      n = self.num_lane
+      lanes = []
+      for i in range(n):
+         s = [LP01] * self.n_lpx + [LP00] * self.n_prepare + [HS0] * self.n_zero
+         last = 0
+         for b in [SYNC] + list(packet[i::n]):
+            for k in range(8):
+               last = (b >> k) & 1
+               s.append(HS1 if last else HS0)
+         s += [HS0 if last else HS1] * self.n_trail  # HS-trail: not the last bit
+         lanes.append(s)
+      length = max(map(len, lanes))
+      vals = [0] * length
+      for i, s in enumerate(lanes):
+         s += [LP11] * (length - len(s))  # a shorter lane ends sooner
+         if self.dinvert[i]:
+            s = [swap_pn(x) for x in s]
+         for t, x in enumerate(s):
+            vals[t] |= x << (2 * i)
+      return vals
 
-         if self.num_lane == 2:
-            self.signal.value = (bit_a << 3) | (bit_b << 2) | (bit_c << 1) | bit_d
-         elif self.num_lane == 4:
-            bit_e = (byte2 >> bit) & 0x1
-            bit_f = ~bit_e & 0x1
-            bit_g = (byte3 >> bit) & 0x1
-            bit_h = ~bit_g & 0x1
-            self.signal.value = (bit_a << 7) | (bit_b << 6) | (bit_c << 5) | (bit_d << 4) | (bit_e << 3) | (bit_f << 2) | (bit_g << 1) | bit_h
-         
-         await Timer(self.period_ns, unit='ns')
+   async def drive(self, vals):
+      """Drives one value per UI; a run of equal values is one Timer."""
+      i = 0
+      while i < len(vals):
+         j = i
+         while j < len(vals) and vals[j] == vals[i]:
+            j += 1
+         self.signal.value = vals[i]
+         await Timer((j - i) * self.ui_ps, unit='ps')
+         i = j
 
-   async def send_incrementing_data(self, start_value, repeat_count=1):
+   async def send_packet(self, dt, wc, payload=None, period_ui=0):
+      """
+      One packet in one HS burst, then LP-11 for T_HS-EXIT, or up to
+      period_ui UIs from the start of the burst. payload=None: short packet
+      (wc is its data field).
+      """
+      fault = self.fault if payload is not None else None
+      if fault == 'dt':
+         dt = DT_RAW[6] if dt != DT_RAW[6] else DT_RAW[8]
+      hdr = [dt & 0x3F, wc & 0xFF, (wc >> 8) & 0xFF]  # virtual channel 0
+      ecc = self.calculate_ecc(hdr[2], hdr[1], hdr[0])
+      if fault == 'ecc':
+         ecc ^= 0x01
+      packet = hdr + [ecc]
+      if payload is not None:
+         assert len(payload) == wc
+         crc = csi2_crc16(payload)
+         if fault == 'crc':
+            crc ^= 0x0001
+         packet += list(payload) + [crc & 0xFF, crc >> 8]
+      vals = self.burst(packet)
+      vals += [self.lp11] * max(self.n_exit, period_ui - len(vals))
+      await self.drive(vals)
+
+   #---------------------------------------------------------------------
+   # Payloads
+   #---------------------------------------------------------------------
+   def incrementing_payload(self, start_value):
+      n = self.num_lane
       value0, value1, value2, value3 = (start_value,) * 4
-      for i in range(repeat_count):
-         if self.num_lane == 4:
-            byte3 = self.invert_byte(value0 & 0xFF, 3)
-            byte2 = self.invert_byte((value1 + 0) & 0xFF, 2)
-         
-         byte1 = self.invert_byte((value2 + 0) & 0xFF, 1)
-         byte0 = self.invert_byte((value3 + 0) & 0xFF, 0)
+      out = []
+      for i in range(int(self.line_length / n)):
+         out += [v & 0xFF for v in (value3, value2, value1, value0)[:n]]  # lane 0 first
 
-         if self.num_lane == 2:
-            await self.send_combined_bytes(byte1, byte0) #Because of the inversion of CSI2 protocol [1,0], not [0,1]
-         elif self.num_lane == 4:
-            await self.send_combined_bytes(byte3, byte2, byte1, byte0)
-         
          if (self.raw == 8):
             value0, value1, value2, value3 = map(lambda v: v + 1, (value0, value1, value2, value3))
          elif (self.raw == 10):
@@ -125,127 +227,40 @@ class CSI:
                value0, value1 = map(lambda v: v + 1, (value0, value1))
             elif (i % 5 == 2):
                value0, value1, value2, value3 = map(lambda v: v + 1, (value0, value1, value2, value3))
+      return out
 
+   def line_payload(self, data):
+      if self.line_data is not None:
+         return [b & 0xFF for b in self.line_data(self.frame, self.line)]
+      if self.uniform_data:
+         return [data & 0xFF] * self.line_length
+      return self.incrementing_payload(self.start_value)
 
-   async def send_data_pattern(self, byte0, byte1, byte2=0x00, byte3=0x00, repeat_count=1):
-      """
-      Coroutine to send a specific data pattern on a given lane for a specified number of repetitions.
-      """
-      byte0 = self.invert_byte(byte0, 0)
-      byte1 = self.invert_byte(byte1, 1)
-      if self.num_lane == 4:
-         byte2 = self.invert_byte(byte2, 2)
-         byte3 = self.invert_byte(byte3, 3)
-
-      for _ in range(repeat_count):
-         if self.num_lane == 2:
-            await self.send_combined_bytes(byte0, byte1)
-         elif self.num_lane == 4:
-            await self.send_combined_bytes(byte0, byte1, byte2, byte3)
+   #---------------------------------------------------------------------
+   # Packets and frames
+   #---------------------------------------------------------------------
+   def frame_number(self):
+      return self.frame % 0xFFFF + 1  # 1, 2, ... (CSI-2: non-zero when used)
 
    async def start_frame(self):
-      """
-      Coroutine to send the start of a frame.
-      """
-      ecc = self.calculate_ecc(0x00, 0x12, 0x00)
-
-      if self.num_lane == 2:
-         await self.send_data_pattern(0x00, 0x00, repeat_count=1)  # Some random data at the start of the sequence
-         await self.send_data_pattern(0xB8, 0xB8, repeat_count=1)  # Sync bytes b8b8
-         await self.send_data_pattern(0x12, 0x00, repeat_count=1)  # Start of frame
-         await self.send_data_pattern(ecc, 0x00, repeat_count=1)   # ECC
-         await self.send_data_pattern(0x00, 0x00, repeat_count=6)  # Some random data at the end of the sequence
-      elif self.num_lane == 4: # adjust as needed
-         await self.send_data_pattern(0x00, 0x00, 0x00, 0x00, 1)
-         await self.send_data_pattern(0xB8, 0xB8, 0xB8, 0xB8, 1)
-         await self.send_data_pattern(ecc, 0x00, 0x12, 0x00, 1)
-         await self.send_data_pattern(0x00, 0x00, 0x00, 0x00, 6)
+      """Frame Start short packet."""
+      if not self.started:  # the lanes in LP-11 before the first burst
+         self.started = True
+         await self.drive([self.lp11] * self.n_exit)
+      await self.send_packet(DT_FS, self.frame_number())
 
    async def end_frame(self):
-      """
-      Coroutine to send the end of a frame.
-      """
-      ecc = self.calculate_ecc(0x00, 0x12, 0x01)
-
-      if self.num_lane == 2:
-         await self.send_data_pattern(0x00, 0x00, repeat_count=1)  # Some random data at the start of the sequence
-         await self.send_data_pattern(0xB8, 0xB8, repeat_count=1)  # Sync bytes b8b8
-         await self.send_data_pattern(0x12, 0x01, repeat_count=1)  # End of frame
-         await self.send_data_pattern(ecc, 0x00, repeat_count=1)   # ECC
-         await self.send_data_pattern(0x00, 0x00, repeat_count=5)  # Some random data at the end of the sequence
-      elif self.num_lane == 4: # adjust as needed
-         await self.send_data_pattern(0x00, 0x00, 0x00, 0x00, 1)
-         await self.send_data_pattern(0xB8, 0xB8, 0xB8, 0xB8, 1)
-         await self.send_data_pattern(ecc, 0x00, 0x12, 0x01, 1)
-         await self.send_data_pattern(0x00, 0x00, 0x00, 0x00, 6)
+      """Frame End short packet."""
+      await self.send_packet(DT_FE, self.frame_number())
 
    async def send_embedded_data(self, data):
-      """
-      Coroutine to send embedded data.
-      """
-      length_high = (self.line_length >> 8) & 0xFF
-      length_low = self.line_length & 0xFF
-      ecc = self.calculate_ecc(length_high, length_low, 0x12)
-
-      if self.num_lane == 2:
-         await self.send_data_pattern(0x00, 0x00, repeat_count=1)        # Some random data at the start of the sequence
-         await self.send_data_pattern(0xB8, 0xB8, repeat_count=1)        # Sync bytes b8b8
-         await self.send_data_pattern(length_low, 0x12, repeat_count=1)  # Start of long packet - EMBEDDED DATA
-         await self.send_data_pattern(ecc, length_high, repeat_count=1)
-         await self.send_data_pattern(data, data, repeat_count=int(self.line_length/self.num_lane)) # DATA
-         await self.send_data_pattern(0x00, 0x00, repeat_count=self.line_blank)  # Some random data at the end of the sequence
-      elif self.num_lane == 4: # adjust as needed
-         await self.send_data_pattern(0x00, 0x00, 0x00, 0x00, 1)
-         await self.send_data_pattern(0xB8, 0xB8, 0xB8, 0xB8, 1)
-         await self.send_data_pattern(ecc, length_high, length_low, 0x12, 1)
-         await self.send_data_pattern(data, data, data, data, int(self.line_length/self.num_lane))
-         await self.send_data_pattern(0x00, 0x00, 0x00, 0x00, self.line_blank)
-         
-   async def send_payload(self, data):
-      """
-      Coroutine to send payload bytes in CSI-2 order: byte k on lane k % num_lane.
-      """
-      assert len(data) == self.line_length
-      n = self.num_lane
-      for k in range(0, len(data), n):
-         b = [self.invert_byte(data[k + i] & 0xFF, i) for i in range(n)]
-         await self.send_combined_bytes(*reversed(b))  # the last lane first
+      """Embedded 8-bit non-image data, line_length bytes of data."""
+      await self.send_packet(DT_EMBEDDED, self.line_length, [data & 0xFF] * self.line_length,
+                             self.line_ui)
 
    async def send_line(self, data):
-      """
-      Coroutine to send a line of data.
-      """
-      length_high = (self.line_length >> 8) & 0xFF
-      length_low = self.line_length & 0xFF
-      ecc = self.calculate_ecc(length_high, length_low, 0x28)
-      
-      if self.num_lane == 2:
-         await self.send_data_pattern(0x00, 0x00, repeat_count=1)        # Some random data at the start of the sequence
-         await self.send_data_pattern(0xB8, 0xB8, repeat_count=1)        # Sync bytes b8b8
-         await self.send_data_pattern(length_low, 0x28, repeat_count=1)  # Start of long packet - START OF LINE
-         await self.send_data_pattern(ecc, length_high, repeat_count=1)
-         
-         if self.line_data is not None:
-            await self.send_payload(self.line_data(self.frame, self.line))
-         elif self.uniform_data:
-            await self.send_data_pattern(data, data, repeat_count=int(self.line_length/self.num_lane)) # DATA
-         else:
-            await self.send_incrementing_data(self.start_value, repeat_count=int(self.line_length/self.num_lane)) #DATA
-         
-         await self.send_data_pattern(0x00, 0x00, repeat_count=self.line_blank)  # Some random data at the end of the sequence
-      elif self.num_lane == 4: # adjust as needed
-         await self.send_data_pattern(0x00, 0x00, 0x00, 0x00, 1)
-         await self.send_data_pattern(0xB8, 0xB8, 0xB8, 0xB8, 1)
-         await self.send_data_pattern(ecc, length_high, length_low, 0x28, 1)
-
-         if self.line_data is not None:
-            await self.send_payload(self.line_data(self.frame, self.line))
-         elif self.uniform_data:
-            await self.send_data_pattern(data, data, data, data, repeat_count=int(self.line_length/self.num_lane)) # DATA
-         else:
-            await self.send_incrementing_data(self.start_value, repeat_count=int(self.line_length/self.num_lane)) #DATA
-
-         await self.send_data_pattern(0x00, 0x00, 0x00, 0x00, self.line_blank)
+      """One line: a long packet of the format's data type."""
+      await self.send_packet(self.dt, self.line_length, self.line_payload(data), self.line_ui)
 
    async def send_frame(self, num_lines=5):
       """

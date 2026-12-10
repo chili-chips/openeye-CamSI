@@ -7,16 +7,21 @@
 # false positives, and data registers that cannot carry the mark; each with
 # its reason on a comment line above it.
 
-# The HDMI clocks: clk_pix and clk_pix5 are two outputs of the MMCM of
-# fpga_pll_hdmi, whose input is clk_100, an output of the main MMCM
-# (fpga_pll_top) from clk_ext (sys_clk_pin). So both are derived from a clock
-# of top.COMMON.xdc, as a timing tool derives them, and synchronous to each
-# other. checkrtl (17fbba4a) derives the clocks of a generator whose input is
-# a clock of the file, but not of a second generator after it (draft issue,
-# minimal repro: two PLLs in cascade): it reports them as unconstrained, and
-# the OSERDESE2's word from clk_pix to clk_pix5 as a crossing
-^1\.hw/lib/fpgatech/XILINX/fpga_pll_hdmi\.sv:[0-9]+: 'u_hdmi_top\.u_hdmi_backend\.u_fpga_pll_hdmi\.uclk_pix5?' sdc/unconstrained: clock u_hdmi_top\.u_hdmi_backend\.u_fpga_pll_hdmi\.uclk_pix5? of the design
-^checkrtl_models/OSERDESE2\.sv:[0-9.-]+: 'u_hdmi_top\.u_hdmi_backend\.(g_tdms_sdat\[[0-2]\]\.u_oser_dat|u_oser_clk)\.(master|slave)_oserdese\.sh \[[0-9:]+\]' cdc/(logic|single_flop): register in clock u_hdmi_top\.u_hdmi_backend\.u_fpga_pll_hdmi\.uclk_pix5 captures u_hdmi_top\.u_hdmi_backend\.(g_tdms_sdat\[[0-2]\]\.u_oser_dat|u_oser_clk)\.(master|slave)_oserdese\.d_q, from clock u_hdmi_top\.u_hdmi_backend\.u_fpga_pll_hdmi\.uclk_pix,
+# rgb2hdmi's asynchronous FIFO, rule sdc: the clock group cam_async
+# (top.COMMON.xdc) leaves the read register of the FIFO's RAM (DP_BRAM doutb,
+# 24 bits) untimed. A qualified crossing, safe with no synchronizer: a word is
+# read only after the Gray write pointer, synchronized into the pixel clock,
+# says it is there. checkrtl's rule cdc accepts the FIFO; rule sdc counts the
+# same crossing as unsynchronized (uhdm2rtlil#1989). The count is pinned: a new
+# crossing under the clock group shows up
+^1\.hw/lib/ip/axis_data_fifo\.OPENSRC/DP_BRAM\.sv:[0-9]+: 'u_rgb2hdmi\.u_afifo\.ram\.doutb \[0\]' sdc/unsynchronized_cut: set_clock_groups -asynchronous \(3\.build/vivado/top\.COMMON\.xdc:[0-9]+\) leaves 24 signals from clock cam_dphy_clk into clock u_hdmi_top\.u_hdmi_backend\.u_fpga_pll_hdmi\.uclk_pix untimed,
+# The same FIFO's Gray pointers: top.COMMON.xdc bounds their skew with
+# set_bus_skew on `$afifo/wgray_reg[*]` and the like (set afifo
+# u_rgb2hdmi/u_afifo/u_afifo_ctrl). checkrtl reads a Tcl variable only as a
+# whole word, not within one (uhdm2rtlil#1991): it finds no such registers, so
+# no bound on the pointers
+^constraints:0: '\$afifo/(rgray|wgray|rq1_wgray|wq1_rgray)_reg\[\*\]' sdc/no_object: `\$afifo/(rgray|wgray|rq1_wgray|wq1_rgray)_reg\[\*\]`, named by set_bus_skew
+^1\.hw/lib/ip/axis_data_fifo\.OPENSRC/afifo_ctrl\.sv:[0-9]+: 'u_rgb2hdmi\.u_afifo\.u_afifo_ctrl\.(wgray|rgray) \[0\]' sdc/unbounded_skew: the 14-bit Gray pointer u_rgb2hdmi\.u_afifo\.u_afifo_ctrl\.(wgray|rgray) of an asynchronous FIFO
 # The OSERDESE2s' reset (srst, from the HDMI MMCM lock): it is released on
 # clk_pix, CLKDIV (fpga_pll_hdmi srst_n), and the OSERDESE2 retimes RST into
 # its CLK domain (clk_pix5) itself (UG471), which the model leaves out
