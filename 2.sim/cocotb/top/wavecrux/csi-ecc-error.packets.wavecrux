@@ -1,0 +1,201 @@
+{
+  "version": 4,
+  "sourceFilePath": "csi-ecc-error.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "row-0",
+      "ref": "5",
+      "path": "top.csi_byte_clk",
+      "name": "csi_byte_clk",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-1",
+      "ref": "23",
+      "path": "top.u_csi_rx_top.u_depacket.data.data.[0]",
+      "name": "data[0]",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-2",
+      "ref": "22",
+      "path": "top.u_csi_rx_top.u_depacket.data.data.[1]",
+      "name": "data[1]",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-3",
+      "ref": "24",
+      "path": "top.u_csi_rx_top.u_depacket.data_valid",
+      "name": "data_valid",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-4",
+      "ref": "27",
+      "path": "top.u_csi_rx_top.u_depacket.state",
+      "name": "state",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-5",
+      "ref": "28",
+      "path": "top.u_csi_rx_top.u_depacket.is_hdr",
+      "name": "is_hdr",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-6",
+      "ref": "29",
+      "path": "top.u_csi_rx_top.u_depacket.packet_data",
+      "name": "packet_data",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-7",
+      "ref": "30",
+      "path": "top.u_csi_rx_top.u_depacket.packet_type",
+      "name": "packet_type",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-8",
+      "ref": "31",
+      "path": "top.u_csi_rx_top.u_depacket.packet_len",
+      "name": "packet_len",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-9",
+      "ref": "35",
+      "path": "top.u_csi_rx_top.u_depacket.expected_ecc",
+      "name": "expected_ecc",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-10",
+      "ref": "33",
+      "path": "top.u_csi_rx_top.u_depacket.valid_packet",
+      "name": "valid_packet",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-11",
+      "ref": "32",
+      "path": "top.u_csi_rx_top.u_depacket.long_packet",
+      "name": "long_packet",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-12",
+      "ref": "34",
+      "path": "top.u_csi_rx_top.u_depacket.bytes_read",
+      "name": "bytes_read",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-13",
+      "ref": "25",
+      "path": "top.u_csi_rx_top.u_depacket.in_frame",
+      "name": "in_frame",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-14",
+      "ref": "26",
+      "path": "top.u_csi_rx_top.u_depacket.in_line",
+      "name": "in_line",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-15",
+      "ref": "6",
+      "path": "top.csi_word_data",
+      "name": "csi_word_data",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-16",
+      "ref": "7",
+      "path": "top.csi_word_valid",
+      "name": "csi_word_valid",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-17",
+      "ref": "9",
+      "path": "top.csi_in_frame",
+      "name": "csi_in_frame",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-18",
+      "ref": "8",
+      "path": "top.csi_in_line",
+      "name": "csi_in_line",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {}
+}

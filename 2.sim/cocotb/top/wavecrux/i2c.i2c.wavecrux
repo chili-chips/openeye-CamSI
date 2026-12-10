@@ -1,0 +1,191 @@
+{
+  "version": 4,
+  "sourceFilePath": "i2c.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "row-0",
+      "ref": "2",
+      "path": "top.u_i2c.areset_n",
+      "name": "areset_n",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-1",
+      "ref": "1",
+      "path": "top.u_i2c.strobe_400kHz",
+      "name": "strobe_400kHz",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-2",
+      "ref": "0",
+      "path": "top.u_i2c.SLAVE_ADDR",
+      "name": "SLAVE_ADDR",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-3",
+      "ref": "7",
+      "path": "top.u_i2c.i2c_data_in",
+      "name": "i2c_data_in",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-4",
+      "ref": "6",
+      "path": "top.u_i2c.i2c_reg_addr",
+      "name": "i2c_reg_addr",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-5",
+      "ref": "3",
+      "path": "top.u_i2c.i2c_scl",
+      "name": "i2c_scl",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-6",
+      "ref": "8",
+      "path": "top.u_i2c.i2c_scl_di",
+      "name": "i2c_scl_di",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-7",
+      "ref": "4",
+      "path": "top.u_i2c.i2c_sda",
+      "name": "i2c_sda",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-8",
+      "ref": "9",
+      "path": "top.u_i2c.i2c_sda_di",
+      "name": "i2c_sda_di",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-9",
+      "ref": "5",
+      "path": "top.u_i2c.i2c_enable",
+      "name": "i2c_enable",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-10",
+      "ref": "10",
+      "path": "top.u_i2c.i2c_pause",
+      "name": "i2c_pause",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-11",
+      "ref": "17",
+      "path": "top.u_i2c.u_ctrl.acknowledge_bit",
+      "name": "acknowledge_bit",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-12",
+      "ref": "15",
+      "path": "top.u_i2c.u_ctrl.bit_cnt",
+      "name": "bit_cnt",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-13",
+      "ref": "16",
+      "path": "top.u_i2c.u_ctrl.bit_cnt_dec",
+      "name": "bit_cnt_dec",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-14",
+      "ref": "13",
+      "path": "top.u_i2c.u_ctrl.process_cnt",
+      "name": "process_cnt",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-15",
+      "ref": "11",
+      "path": "top.u_i2c.u_ctrl.slave_address",
+      "name": "slave_address",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-16",
+      "ref": "14",
+      "path": "top.u_i2c.u_ctrl.slave_address_plus_rw",
+      "name": "slave_address_plus_rw",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-17",
+      "ref": "12",
+      "path": "top.u_i2c.u_ctrl.state",
+      "name": "state",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {}
+}

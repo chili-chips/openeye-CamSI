@@ -1,0 +1,191 @@
+{
+  "version": 4,
+  "sourceFilePath": "csi-crc-error.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "row-0",
+      "ref": "0",
+      "path": "top.areset",
+      "name": "areset",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-1",
+      "ref": "4",
+      "path": "top.cam_en",
+      "name": "cam_en",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-2",
+      "ref": "1",
+      "path": "top.cam_dphy_clk",
+      "name": "cam_dphy_clk",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-3",
+      "ref": "3",
+      "path": "top.cam_dphy_dat.cam_dphy_dat.[0]",
+      "name": "cam_dphy_dat lane0",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-4",
+      "ref": "2",
+      "path": "top.cam_dphy_dat.cam_dphy_dat.[1]",
+      "name": "cam_dphy_dat lane1",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-5",
+      "ref": "10",
+      "path": "top.u_csi_rx_top.bit_clock",
+      "name": "bit_clock",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-6",
+      "ref": "5",
+      "path": "top.csi_byte_clk",
+      "name": "csi_byte_clk",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-7",
+      "ref": "17",
+      "path": "top.u_csi_rx_top.u_align_byte[0].found",
+      "name": "lane0 found",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-8",
+      "ref": "18",
+      "path": "top.u_csi_rx_top.u_align_byte[0].offset",
+      "name": "lane0 offset",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-9",
+      "ref": "15",
+      "path": "top.u_csi_rx_top.u_align_byte[0].data_out",
+      "name": "lane0 data_out",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-10",
+      "ref": "16",
+      "path": "top.u_csi_rx_top.u_align_byte[0].data_vld",
+      "name": "lane0 data_vld",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-11",
+      "ref": "13",
+      "path": "top.u_csi_rx_top.u_align_byte[1].found",
+      "name": "lane1 found",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-12",
+      "ref": "14",
+      "path": "top.u_csi_rx_top.u_align_byte[1].offset",
+      "name": "lane1 offset",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-13",
+      "ref": "11",
+      "path": "top.u_csi_rx_top.u_align_byte[1].data_out",
+      "name": "lane1 data_out",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-14",
+      "ref": "12",
+      "path": "top.u_csi_rx_top.u_align_byte[1].data_vld",
+      "name": "lane1 data_vld",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-15",
+      "ref": "20",
+      "path": "top.u_csi_rx_top.u_align_word.word_out.word_out.[0]",
+      "name": "word_out[0]",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-16",
+      "ref": "19",
+      "path": "top.u_csi_rx_top.u_align_word.word_out.word_out.[1]",
+      "name": "word_out[1]",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-17",
+      "ref": "21",
+      "path": "top.u_csi_rx_top.u_align_word.valid_out",
+      "name": "valid_out",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {}
+}

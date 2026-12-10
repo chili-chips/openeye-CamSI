@@ -1,0 +1,361 @@
+{
+  "version": 4,
+  "sourceFilePath": "csi-2lane-raw8.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "row-0",
+      "ref": "0",
+      "path": "top.areset",
+      "name": "areset",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-1",
+      "ref": "1",
+      "path": "top.clk_ext",
+      "name": "clk_ext",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-2",
+      "ref": "5",
+      "path": "top.cam_en",
+      "name": "cam_en",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-3",
+      "ref": "2",
+      "path": "top.cam_dphy_clk",
+      "name": "cam_dphy_clk",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-4",
+      "ref": "12",
+      "path": "top.u_csi_rx_top.bit_clock",
+      "name": "bit_clock",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-5",
+      "ref": "11",
+      "path": "top.u_csi_rx_top.csi_byte_clk",
+      "name": "csi_byte_clk",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-6",
+      "ref": "4",
+      "path": "top.cam_dphy_dat.cam_dphy_dat.[0]",
+      "name": "cam_dphy_dat lane0",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-7",
+      "ref": "3",
+      "path": "top.cam_dphy_dat.cam_dphy_dat.[1]",
+      "name": "cam_dphy_dat lane1",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-8",
+      "ref": "10",
+      "path": "top.csi_in_frame",
+      "name": "csi_in_frame",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-9",
+      "ref": "9",
+      "path": "top.csi_in_line",
+      "name": "csi_in_line",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-10",
+      "ref": "8",
+      "path": "top.csi_word_valid",
+      "name": "csi_word_valid",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-11",
+      "ref": "38",
+      "path": "top.u_isp.u_raw2rgb.data_valid",
+      "name": "data_valid",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-12",
+      "ref": "40",
+      "path": "top.u_isp.u_raw2rgb.rgb_out",
+      "name": "rgb_out",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-13",
+      "ref": "39",
+      "path": "top.u_isp.u_raw2rgb.reading",
+      "name": "reading",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-14",
+      "ref": "47",
+      "path": "top.u_rgb2hdmi.hdmi_pix.B",
+      "name": "B",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-15",
+      "ref": "46",
+      "path": "top.u_rgb2hdmi.hdmi_pix.G",
+      "name": "G",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-16",
+      "ref": "45",
+      "path": "top.u_rgb2hdmi.hdmi_pix.R",
+      "name": "R",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-17",
+      "ref": "42",
+      "path": "top.u_rgb2hdmi.hdmi_frame",
+      "name": "hdmi_frame",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-18",
+      "ref": "43",
+      "path": "top.u_rgb2hdmi.hdmi_blank",
+      "name": "hdmi_blank",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-19",
+      "ref": "44",
+      "path": "top.u_rgb2hdmi.hdmi_reset_n",
+      "name": "hdmi_reset_n",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-20",
+      "ref": "41",
+      "path": "top.u_rgb2hdmi.rgb_valid",
+      "name": "rgb_valid",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-21",
+      "ref": "48",
+      "path": "top.u_rgb2hdmi.u_afifo.DEPTH",
+      "name": "DEPTH",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-22",
+      "ref": "54",
+      "path": "top.u_rgb2hdmi.u_afifo.raddr",
+      "name": "raddr",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-23",
+      "ref": "53",
+      "path": "top.u_rgb2hdmi.u_afifo.waddr",
+      "name": "waddr",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-24",
+      "ref": "49",
+      "path": "top.u_rgb2hdmi.u_afifo.empty",
+      "name": "empty",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-25",
+      "ref": "50",
+      "path": "top.u_rgb2hdmi.u_afifo.full",
+      "name": "full",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-26",
+      "ref": "52",
+      "path": "top.u_rgb2hdmi.u_afifo.rd",
+      "name": "rd",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-27",
+      "ref": "51",
+      "path": "top.u_rgb2hdmi.u_afifo.wr",
+      "name": "wr",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-28",
+      "ref": "58",
+      "path": "top.u_hdmi_top.hdmi_clk_n",
+      "name": "hdmi_clk_n",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-29",
+      "ref": "57",
+      "path": "top.u_hdmi_top.hdmi_clk_p",
+      "name": "hdmi_clk_p",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-30",
+      "ref": "60",
+      "path": "top.u_hdmi_top.hdmi_dat_n",
+      "name": "hdmi_dat_n",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-31",
+      "ref": "59",
+      "path": "top.u_hdmi_top.hdmi_dat_p",
+      "name": "hdmi_dat_p",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-32",
+      "ref": "56",
+      "path": "top.u_hdmi_top.hsync",
+      "name": "hsync",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-33",
+      "ref": "55",
+      "path": "top.u_hdmi_top.vsync",
+      "name": "vsync",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-34",
+      "ref": "61",
+      "path": "top.u_hdmi_top.y",
+      "name": "y",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {}
+}

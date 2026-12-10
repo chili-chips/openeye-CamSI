@@ -95,14 +95,6 @@ $(COCOTB_RESULTS_FILE): $(I2C_MEM)
 $(I2C_MEM): %.mem: $(I2C_MEM_DIR)/%.mem
 	cp $< $@
 
-g gtkwave:
-ifeq ($(SIM),$(filter $(SIM),icarus ICARUS))
-	gtkwave sim_build/$(TOPLEVEL).fst
-endif
-ifeq ($(SIM),$(filter $(SIM),verilator VERILATOR))
-	gtkwave dump.fst -o # -a 1.gtkw
-endif
-
 clean::
 	rm -rf __pycache__ results.xml $(I2C_MEM)
 	rm -rf dump.vcd dump.vcd.fst dump.vcd.fst.hier dump.fst.hier

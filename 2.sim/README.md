@@ -42,7 +42,7 @@ make TESTCASE=test_1                  # Verilator (default)
 make TESTCASE=test_1 SIM=icarus
 make TESTCASE=test_2 WAVES=1          # with a waveform
 ```
-- **Waveform Output**: `dump.fst` (Verilator), `sim_build/top.fst` (Icarus)
+- **Waveform Output**: `dump.fst` (Verilator), `sim_build/top.fst` (Icarus). Open them in [WaveCrux](https://wavecrux.app); [`wavecrux/`](cocotb/top/wavecrux) has ready-made sessions with short dumps of `test_0`, `test_1` and the CSI-2 fault tests, and their expected packets.
 - With both simulators in one directory, give each its own build: `SIM_BUILD=sim_build.icarus`.
 - The Makefile copies the I2C register tables (`1.hw/lib/ip/i2c_master/*.mem`) here: `$readmemh` in `i2c_top` opens `I2C_INIT_MEM_FILE` (`top_pkg.sv`) by name, from the directory the simulator runs in.
 
@@ -74,8 +74,7 @@ The Xilinx primitives come from `2.sim/verilator/models/xilinx.unisim.CHILI.v` (
   - Checks that the table (`I2C_INIT_MEM_FILE`) is loaded and that, once the master is done, every register holds its last value in the table.
 
 - **Waves**:
-  - A pre-saved setup file `i2c.gtkw` is available to load signals of interest for the I2C simulation.
-  ![image](https://github.com/user-attachments/assets/0be99641-83e6-4fe7-81b0-b95b1fe30103)
+  - WaveCrux: [`wavecrux/i2c.i2c.wavecrux`](cocotb/top/wavecrux/i2c.i2c.wavecrux) (File > Open) shows the I2C master with its dump.
 
 ---
 
@@ -102,10 +101,8 @@ The Xilinx primitives come from `2.sim/verilator/models/xilinx.unisim.CHILI.v` (
   - Further details and discussions about this test can be found in [Issue #19](https://github.com/chili-chips-ba/openeye-CamSI/issues/19).
     
 - **Waves**:
-  - For displaying signals with GTKWave, several pre-saved setup files (`.gtkw`) are available.
-  - Files start with `csi-2`, such as `csi-2-raw2rgb-fifo-hdmi.gtkw` and others, which are tailored for different aspects of the CSI simulation.
-![image](https://github.com/user-attachments/assets/6c9a0550-f813-497e-a549-d8e029ce2905)
-![image](https://github.com/user-attachments/assets/c0711eeb-5564-469e-994e-f13cfba606f8)
+  - WaveCrux sessions in [`wavecrux/`](cocotb/top/wavecrux): `lanes` (D-PHY lanes to aligned words), `packets` (headers, ECC, payload) and `video` (ISP, FIFO, HDMI), with a short dump of this test. The D-PHY lanes at a frame start:
+    ![CSI-2 lanes in WaveCrux](cocotb/top/wavecrux/wavecrux-csi-lanes.png)
 
 ### `test_2 - CSI, camera disable and reset`
 
