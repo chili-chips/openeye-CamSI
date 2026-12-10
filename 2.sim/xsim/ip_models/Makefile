@@ -53,8 +53,10 @@ all:
 	xelab -s my_snapshot glbl dumper tb --timescale 1ns/1ps
 	xsim my_snapshot --R --xsimdir . --testplusarg "dump"
 
-g gtkwave:
-	gtkwave dump.vcd  # -a 1.gtkw -o
+# open dump.vcd in WaveCrux (https://wavecrux.app)
+WAVECRUX ?= wavecrux_pro
+wave:
+	$(WAVECRUX) dump.vcd &
 
 clean: 
 	rm -rf dump.vcd dump.wdb my_snapshot.wdb .Xil

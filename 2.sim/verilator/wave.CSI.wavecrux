@@ -1,0 +1,201 @@
+{
+  "version": 4,
+  "sourceFilePath": "wave.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "row-0",
+      "ref": "95",
+      "path": "TOP.tb.dut.u_csi_rx_top.bit_clock",
+      "name": "bit_clock",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-1",
+      "ref": "88",
+      "path": "TOP.tb.dut.u_csi_rx_top.csi_byte_clk",
+      "name": "csi_byte_clk",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-2",
+      "ref": "322",
+      "path": "TOP.tb.dut.u_csi_rx_top.wait_for_sync",
+      "name": "wait_for_sync",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-3",
+      "ref": "324",
+      "path": "TOP.tb.dut.u_csi_rx_top.packet_done",
+      "name": "packet_done",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-4",
+      "ref": "345",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_align_byte[0].found",
+      "name": "lane0 found",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-5",
+      "ref": "340",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_align_byte[0].data_out",
+      "name": "lane0 data_out",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-6",
+      "ref": "341",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_align_byte[0].data_vld",
+      "name": "lane0 data_vld",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-7",
+      "ref": "336",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_align_byte[1].found",
+      "name": "lane1 found",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-8",
+      "ref": "331",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_align_byte[1].data_out",
+      "name": "lane1 data_out",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-9",
+      "ref": "332",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_align_byte[1].data_vld",
+      "name": "lane1 data_vld",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-10",
+      "ref": "329",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_align_word.word_out.word_out.[0]",
+      "name": "word_out[0]",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-11",
+      "ref": "328",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_align_word.word_out.word_out.[1]",
+      "name": "word_out[1]",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-12",
+      "ref": "330",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_align_word.valid_out",
+      "name": "valid_out",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-13",
+      "ref": "364",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_depacket.state",
+      "name": "state",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-14",
+      "ref": "367",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_depacket.packet_type",
+      "name": "packet_type",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-15",
+      "ref": "368",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_depacket.packet_len",
+      "name": "packet_len",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-16",
+      "ref": "374",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_depacket.expected_ecc",
+      "name": "expected_ecc",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-17",
+      "ref": "93",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_depacket.in_frame",
+      "name": "in_frame",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-18",
+      "ref": "92",
+      "path": "TOP.tb.dut.u_csi_rx_top.u_depacket.in_line",
+      "name": "in_line",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {}
+}

@@ -1,0 +1,151 @@
+{
+  "version": 4,
+  "sourceFilePath": "wave.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "row-0",
+      "ref": "3",
+      "path": "TOP.tb.dut.areset",
+      "name": "areset",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-1",
+      "ref": "2",
+      "path": "TOP.tb.dut.clk_ext",
+      "name": "clk_ext",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-2",
+      "ref": "18",
+      "path": "TOP.tb.dut.clk_100",
+      "name": "clk_100",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-3",
+      "ref": "19",
+      "path": "TOP.tb.dut.clk_200",
+      "name": "clk_200",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-4",
+      "ref": "20",
+      "path": "TOP.tb.dut.clk_1hz",
+      "name": "clk_1hz",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-5",
+      "ref": "9",
+      "path": "TOP.tb.dut.cam_en",
+      "name": "cam_en",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-6",
+      "ref": "8",
+      "path": "TOP.tb.dut.cam_dphy_clk",
+      "name": "cam_dphy_clk",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-7",
+      "ref": "5",
+      "path": "TOP.tb.dut.cam_dphy_dat.cam_dphy_dat.[0]",
+      "name": "cam_dphy_dat lane0",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-8",
+      "ref": "4",
+      "path": "TOP.tb.dut.cam_dphy_dat.cam_dphy_dat.[1]",
+      "name": "cam_dphy_dat lane1",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-9",
+      "ref": "88",
+      "path": "TOP.tb.dut.csi_byte_clk",
+      "name": "csi_byte_clk",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-10",
+      "ref": "93",
+      "path": "TOP.tb.dut.csi_in_frame",
+      "name": "csi_in_frame",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-11",
+      "ref": "92",
+      "path": "TOP.tb.dut.csi_in_line",
+      "name": "csi_in_line",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-12",
+      "ref": "90",
+      "path": "TOP.tb.dut.csi_word_data",
+      "name": "csi_word_data",
+      "color": 4288423856,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "row-13",
+      "ref": "91",
+      "path": "TOP.tb.dut.csi_word_valid",
+      "name": "csi_word_valid",
+      "color": 4278238420,
+      "format": "hexadecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {}
+}

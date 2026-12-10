@@ -78,44 +78,11 @@ sim: compile
 	./V${TB_NAME} | tee sim.log
 
 #------------------------
-wave: xml2stems
-	cd output; \
-	gtkwave --saveonexit \
-		--slider-zoom \
-		--stems   ../tb.stems \
-		--logfile sim.log \
-		-rc       ../.gtkwaverc \
-		--dump    wave.fst &
-
-#		--wish \
-#		--save ../wave.gtkw 
-
-#------------------------
-wave-alt: 
-	cd output; \
-	surfer.exe -s ../wave.surfer.ron wave.fst &
-
-#------------------------
-xml2stems: 
-	verilator \
-		--timing \
-		-xml-only \
-		-xml-output tb.xml \
-		--timescale 1ps/1ps \
-		-f ${HW_SRC}/top.filelist \
-		${TB_NAME}.sv \
-                \
-		+define+SIM_ONLY \
-		+define+HACKED_UNISIM \
-                \
-		models/xilinx.unisim.CHILI.v \
-		--top-module ${TB_NAME}
-	xml2stems tb.xml tb.stems
-
-
-#------------------------
-rtlbrowse: xml2stems
-	rtlbrowse tb.stems   
+# WaveCrux (https://wavecrux.app): the sessions open output/wave.fst
+WAVECRUX ?= wavecrux_pro
+wave:
+	cp wave.TOP.wavecrux wave.CSI.wavecrux output/
+	cd output; $(WAVECRUX) wave.TOP.wavecrux &
 
 #=============================================================
 # End-of-File
