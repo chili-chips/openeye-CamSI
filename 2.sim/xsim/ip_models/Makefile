@@ -8,7 +8,8 @@
 
 SIM_TIME ?= 100000  # Run simulation for 100000 ns
 
-XILINX = /tools/Xilinx/Vivado/2023.2
+# Vivado install: settings64.sh sets XILINX_VIVADO
+XILINX ?= $(XILINX_VIVADO)
 XILINX_UNISIMS = $(XILINX)/data/verilog/src/unisims
 
 HW_SRC	:= ../../../1.hw

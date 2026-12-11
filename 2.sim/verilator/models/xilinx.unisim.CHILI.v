@@ -12,9 +12,9 @@
 // verilator lint_off WIDTH
 
 //`timescale 1ps / 1ps
-//   While PLL models would need 1ps resolution, we don't use Verilog 
-//   models for them. Instead, cocoTB generates the necessary clocks 
-//   directly, which then results in a much faster simulation
+//   The benches set 1ps on the command line. cocoTB drives the PLL
+//   clocks itself (COCOTB_SIM), which is faster; the Verilator bench
+//   uses the behavioural MMCME2_BASE below
 
 //--------------------------
 /*
@@ -979,22 +979,12 @@ module IDELAYE2 #(
 endmodule: IDELAYE2
 
 
-//========================================
-// Dummies, just to get the sim compile through
-//========================================
-
-//--------------------------dummy shell
-module IDELAYCTRL #(
-   parameter SIM_DEVICE = "7SERIES"
-)(
-   output RDY,
-   input  REFCLK,
-   input  RST
-);
-endmodule: IDELAYCTRL
-
-
-//--------------------------dummy shell
+//--------------------------behavioural model, for the Verilator bench
+// CLKOUT0-6 and CLKFBOUT run at the frequency and phase their parameters
+// give for CLKIN1_PERIOD, with a 50% duty cycle; LOCKED rises 64 CLKIN1
+// cycles after RST. No feedback loop (CLKFBIN is not used), no jitter.
+// Needs --timing and a 1 ps time unit (the bench's --timescale-override).
+// Not instantiated under COCOTB_SIM: cocotb drives the PLL clocks.
 module MMCME2_BASE #(
    parameter         BANDWIDTH          = "OPTIMIZED",
    parameter real    CLKFBOUT_MULT_F    = 5.000,
@@ -1045,7 +1035,97 @@ module MMCME2_BASE #(
    input  PWRDWN,
    input  RST
 );
+   // VCO period in ps
+   localparam real VCO_PS = 1000.0 * CLKIN1_PERIOD * DIVCLK_DIVIDE / CLKFBOUT_MULT_F;
+
+   // divide and phase of output i; 7 is CLKFBOUT
+   function automatic real out_divide(input integer i);
+      case (i)
+         0:       out_divide = CLKOUT0_DIVIDE_F;
+         1:       out_divide = CLKOUT1_DIVIDE;
+         2:       out_divide = CLKOUT2_DIVIDE;
+         3:       out_divide = CLKOUT3_DIVIDE;
+         4:       out_divide = CLKOUT4_DIVIDE;
+         5:       out_divide = CLKOUT5_DIVIDE;
+         6:       out_divide = CLKOUT6_DIVIDE;
+         default: out_divide = CLKFBOUT_MULT_F;
+      endcase
+   endfunction
+
+   function automatic real out_phase(input integer i);
+      case (i)
+         0:       out_phase = CLKOUT0_PHASE;
+         1:       out_phase = CLKOUT1_PHASE;
+         2:       out_phase = CLKOUT2_PHASE;
+         3:       out_phase = CLKOUT3_PHASE;
+         4:       out_phase = CLKOUT4_PHASE;
+         5:       out_phase = CLKOUT5_PHASE;
+         6:       out_phase = CLKOUT6_PHASE;
+         default: out_phase = CLKFBOUT_PHASE;
+      endcase
+   endfunction
+
+   genvar g;
+   generate
+      for (g = 0; g < 8; g = g + 1) begin : g_out
+         localparam real HALF_PS  = VCO_PS * out_divide(g) / 2.0;
+         localparam real DELAY_PS = 2.0 * HALF_PS * out_phase(g) / 360.0;
+         reg clk = 1'b0;
+         initial begin
+            if (DELAY_PS > 0.0) #(DELAY_PS * 1ps);
+            forever #(HALF_PS * 1ps) clk = ~clk;
+         end
+      end
+   endgenerate
+
+   assign CLKOUT0   =  g_out[0].clk;
+   assign CLKOUT0B  = ~g_out[0].clk;
+   assign CLKOUT1   =  g_out[1].clk;
+   assign CLKOUT1B  = ~g_out[1].clk;
+   assign CLKOUT2   =  g_out[2].clk;
+   assign CLKOUT2B  = ~g_out[2].clk;
+   assign CLKOUT3   =  g_out[3].clk;
+   assign CLKOUT3B  = ~g_out[3].clk;
+   assign CLKOUT4   =  g_out[4].clk;
+   assign CLKOUT5   =  g_out[5].clk;
+   assign CLKOUT6   =  g_out[6].clk;
+   assign CLKFBOUT  =  g_out[7].clk;
+   assign CLKFBOUTB = ~g_out[7].clk;
+
+   // LOCKED: 64 CLKIN1 cycles after RST
+   reg     locked   = 1'b0;
+   integer lock_cnt = 0;
+
+   always @(posedge CLKIN1 or posedge RST) begin
+      if (RST) begin
+         lock_cnt <= 0;
+         locked   <= 1'b0;
+      end
+      else if (lock_cnt < 64) begin
+         lock_cnt <= lock_cnt + 1;
+      end
+      else begin
+         locked   <= ~PWRDWN;
+      end
+   end
+
+   assign LOCKED = locked;
 endmodule: MMCME2_BASE
+
+
+//========================================
+// Dummies, just to get the sim compile through
+//========================================
+
+//--------------------------dummy shell
+module IDELAYCTRL #(
+   parameter SIM_DEVICE = "7SERIES"
+)(
+   output RDY,
+   input  REFCLK,
+   input  RST
+);
+endmodule: IDELAYCTRL
 
 
 //--------------------------dummy shell

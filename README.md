@@ -611,9 +611,19 @@ bash 3.build/checkrtl_build/run-checkrtl.sh
 ```
 
 ## Community Outreach
-  [2026/05/02](https://www.linkedin.com/posts/chili-chips_fpga-share-7456476683760480256-Ay5s?utm_source=share&utm_medium=member_desktop&rcm=ACoAAAJv-TcBSi_5ff0VNMrInrT-xg44YF3jnyU)
-  
-  [2024/12/14](https://www.linkedin.com/posts/chili-chips_sony-imx283-camera-1080p-60fps-stream-with-activity-7273936850312916992-ZF01?utm_source=share&utm_medium=member_desktop)
+
+Posts:
+- [2026-05-02, LinkedIn](https://www.linkedin.com/posts/chili-chips_fpga-share-7456476683760480256-Ay5s)
+- [2024-12-14, LinkedIn (IMX283, 1080p at 60 fps)](https://www.linkedin.com/posts/chili-chips_sony-imx283-camera-1080p-60fps-stream-with-activity-7273936850312916992-ZF01)
+
+**Issues filed upstream** from this project. [JanusHDL](https://que.no/janushdl) has no public tracker (closed source, so it can read encrypted IP): its issues are here, under the [`JanusHDL` label](https://github.com/chili-chips/openeye-CamSI/issues?q=label%3AJanusHDL), each with a small reproducer, found by running our benches on it.
+
+| Tool | Issue | What | State |
+|---|---|---|---|
+| JanusHDL | [#2](https://github.com/chili-chips/openeye-CamSI/issues/2) | after a VPI release (cocotb `Release()`), a variable driven through an output port reads X: a wrong result, cocotb `test_0` (I2C) fails | open |
+| JanusHDL | [#3](https://github.com/chili-chips/openeye-CamSI/issues/3) | a cocotb run gets slower the longer it runs: `test_1` does not end in 40 min (Verilator: 11 s) | open |
+| JanusHDL | [#4](https://github.com/chili-chips/openeye-CamSI/issues/4) | an `inout` port on a concatenation, or in an instance array, is refused (`i2c_top.sv`): every bench stops at elaboration | open |
+| JanusHDL | [#5](https://github.com/chili-chips/openeye-CamSI/issues/5) | `jhdl compare` cannot read an FST from Verilator 5.055 | open |
 
 
 ## *Acknowledgements*

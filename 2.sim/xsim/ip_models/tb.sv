@@ -4,6 +4,7 @@ module tb;
 
 logic clk_100;
 logic reset_ext;
+int   checked = 0, errors = 0; // ISERDESE2 check, at the end
 
 initial begin
     clk_100 <= 0;
@@ -59,6 +60,8 @@ initial begin
     @(clk_100);
     dphy_hs <= 0;
     repeat (200) @(clk_100);
+    if (checked > 0 && errors == 0) $display("PASS: ISERDESE2 = model in %0d bytes", checked);
+    else $display("FAIL: ISERDESE2 != model in %0d of %0d bytes", errors, checked);
     $finish;
 end        
 
@@ -69,7 +72,6 @@ csi_rx_phy_dat #(.INVERT(0), .DELAY(3)) csi_rx_phy_dat (
    .byte_clock(clk_12p5),   // byte clock = input clock /4
 
    .reset(reset_ext),       // async reset, sync'd internally to byte clock
-   .enable(1),              // active-1 enable for SERDES
 
    .dphy_hs({dphy_hs, ~dphy_hs}),                // lane input: [1]=P; [0]=N
    .deser_out()             // deserialised byte output
@@ -83,7 +85,20 @@ always @(posedge clk_100) S <= {N, P, S[7:2]};
 always @(posedge clk_100) S1 <= S;
 always @(posedge clk_100) S2 <= S1;
 always @(posedge clk_12p5) Z <= S2;
-always @(posedge clk_12p5) $display(S, S1, S2, Z);
+always @(posedge clk_12p5) $display(S, S1, S2, Z, csi_rx_phy_dat.deser_out);
+
+// Check: the Xilinx ISERDESE2 gives the bytes of the model above (Z), the
+// deserialiser that ISERDES_SIM_MODEL in csi_rx_phy_dat implements. From
+// the first byte of the stimulus on (the ISERDESE2 output is X for a while
+// after reset)
+always @(posedge clk_12p5)
+  if (!reset_ext && (checked > 0 || Z != 8'd0)) begin
+    checked++;
+    if (csi_rx_phy_dat.deser_out !== Z) begin
+        errors++;
+        $display("%t: ISERDESE2 %h, model %h", $time, csi_rx_phy_dat.deser_out, Z);
+    end
+end
 
 task Send(input [7:0] s);
     for (int i=0; i<8; i++) @(clk_100) dphy_hs <= s[i];

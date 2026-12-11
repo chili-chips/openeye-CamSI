@@ -40,6 +40,7 @@ compile:
 		\
 		+define+SIM_ONLY \
 		+define+HACKED_UNISIM \
+		+define+ISERDES_SIM_MODEL \
 		\
 		-f ${HW_SRC}/top.filelist \
 		\
@@ -47,8 +48,6 @@ compile:
 		${TB_NAME}.sv \
 		--top-module ${TB_NAME}
 
-
-#		+i2c_init_mem_file="${HW_SRC}/lib/ip/i2c_master/i2c_init.mem" \
 
 #		-O1 \
 #		-O3 \
@@ -72,9 +71,13 @@ compile:
 
 
 #------------------------
+# i2c_top opens I2C_INIT_MEM_FILE (top_pkg.sv) by name, in the run directory:
+# copy the register tables there, as the cocotb bench does. The run ends
+# with PASS, or FAIL and a non-zero exit
 sim: compile
-	cd output; \
-	make -f V${TB_NAME}.mk  V${TB_NAME}; \
+	cp ${HW_SRC}/lib/ip/i2c_master/*.mem output/
+	set -o pipefail; cd output; \
+	make -f V${TB_NAME}.mk  V${TB_NAME} && \
 	./V${TB_NAME} | tee sim.log
 
 #------------------------

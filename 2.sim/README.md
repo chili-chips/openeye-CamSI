@@ -50,6 +50,32 @@ The Xilinx primitives come from `2.sim/verilator/models/xilinx.unisim.CHILI.v` (
 
 ---
 
+## Verilator bench (`2.sim/verilator`)
+
+`top` in an SV testbench (`tb.sv`), on Verilator 5 with `--timing`. Run from `2.sim/verilator`:
+
+```bash
+make sim     # build into output/ and run; log in output/sim.log, wave in output/wave.fst
+make wave    # open output/wave.fst in WaveCrux (sessions wave.TOP and wave.CSI)
+```
+- The bench drives the board clock, releases reset after 1 us, and drives the D-PHY clock lane (456 MHz); the data lanes stay idle (CSI packets: use the cocotb bench).
+- An I2C sensor model ACKs every byte and records the writes.
+- `MMCME2_BASE` in `models/xilinx.unisim.CHILI.v` is a behavioural model: clocks from its parameters, `LOCKED` after 64 input cycles.
+- The Makefile copies the I2C register tables into `output/`, where `i2c_top` opens them by name.
+- Checks: the I2C master writes the whole table (`I2C_INIT_MEM_FILE`, in order, at the sensor address), `cam_en` is high, HDMI lines run, the CSI byte clock runs. The run stops 50 us after the last I2C write (about 2.5 ms simulated, under a minute with the build), and prints `PASS`, or `FAIL` with exit code 1. `output/Vtb +run_sim_us=N` sets the time limit (default 15000).
+
+## XSIM bench (`2.sim/xsim/ip_models`)
+
+Checks the Xilinx `ISERDESE2` in `csi_rx_phy_dat` against the model in `tb.sv`, the 8:1 deserialiser that `ISERDES_SIM_MODEL` implements. Needs Vivado (tested with 2026.2):
+
+```bash
+source <Vivado>/settings64.sh   # sets XILINX_VIVADO; or make XILINX=<Vivado>
+make                            # prints PASS or FAIL
+make clean
+```
+
+---
+
 ## BFMs (Bus Functional Models)
 
 ### I2C BFM

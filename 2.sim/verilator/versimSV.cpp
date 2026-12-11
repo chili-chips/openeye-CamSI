@@ -57,6 +57,8 @@ int main(int argc, char** argv, char**) {
    //{VerilatedContext*} -> commandArgs(argc, argv);
 
    contextp->traceEverOn(true);
+   // $stop/$fatal: finish the run (and close the wave), exit code 1 below
+   contextp->fatalOnError(false);
    contextp->commandArgs(argc, argv);
    VerilatedFstC *m_trace = new VerilatedFstC;
 
@@ -92,7 +94,7 @@ int main(int argc, char** argv, char**) {
 
    // Closing cleanup
    topp->final();
-   return 0;
+   return contextp->gotError() ? 1 : 0;
 }
 
 /*
