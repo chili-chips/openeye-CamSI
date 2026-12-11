@@ -2,6 +2,8 @@
 [![Stars](https://badgen.net/github/stars/chili-chips/openeye-CamSI?label=Stars)](https://github.com/chili-chips/openeye-CamSI/stargazers)
 [![GitLab:Mirror](https://badgen.net/badge/GitLab/Mirror/08C)](https://gitlab.com/chili-chips/openeye-CamSI)
 [![License:BSD-3](https://badgen.net/badge/License/BSD-3/blue)](LICENSES)
+[![WaveCrux:YES](https://badgen.net/badge/WaveCrux/YES/green)](https://wavecrux.app)
+[![JanusHDL:YES](https://badgen.net/badge/JanusHDL/YES/green)](https://que.no/janushdl/)
 [![REUSE](https://badgen.net/github/checks/chili-chips/openeye-CamSI/main/reuse?label=REUSE)](https://github.com/chili-chips/openeye-CamSI/actions/workflows/reuse.yml)
 [![LintCrux](https://badgen.net/github/checks/chili-chips/openeye-CamSI/main/lintcrux?label=LintCrux)](https://github.com/chili-chips/openeye-CamSI/actions/workflows/lintcrux.yml)
 
