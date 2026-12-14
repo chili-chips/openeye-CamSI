@@ -626,7 +626,7 @@ Posts:
 | JanusHDL | [#3](https://github.com/chili-chips/openeye-CamSI/issues/3) | a cocotb run gets slower the longer it runs: `test_1` does not end in 40 min (Verilator: 11 s) | fixed in 0.36.0, closed 2026-12-11 |
 | JanusHDL | [#4](https://github.com/chili-chips/openeye-CamSI/issues/4) | an `inout` port on a concatenation, or in an instance array, is refused (`i2c_top.sv`): every bench stops at elaboration | fixed in 0.36.0, closed 2026-12-11 |
 | JanusHDL | [#5](https://github.com/chili-chips/openeye-CamSI/issues/5) | `jhdl compare` cannot read an FST from Verilator 5.055 | fixed in 0.36.0, closed 2026-12-11 |
-| JanusHDL | [#6](https://github.com/chili-chips/openeye-CamSI/issues/6) | a VPI force (cocotb `Force()`) does not hold when the driver changes: cocotb `test_0` (I2C) misses the ACK and times out | open |
+| JanusHDL | [#6](https://github.com/chili-chips/openeye-CamSI/issues/6) | a VPI force (cocotb `Force()`) does not hold when the driver changes: cocotb `test_0` (I2C) misses the ACK and times out | fixed in 0.37.0, closed 2026-12-14 |
 
 
 ## *Acknowledgements*
