@@ -618,15 +618,16 @@ Posts:
 - [2026-05-02, LinkedIn](https://www.linkedin.com/posts/chili-chips_fpga-share-7456476683760480256-Ay5s)
 - [2024-12-14, LinkedIn (IMX283, 1080p at 60 fps)](https://www.linkedin.com/posts/chili-chips_sony-imx283-camera-1080p-60fps-stream-with-activity-7273936850312916992-ZF01)
 
-**Issues filed upstream** from this project. [JanusHDL](https://que.no/janushdl) has no public tracker (closed source, so it can read encrypted IP): its issues are here, under the [`JanusHDL` label](https://github.com/chili-chips/openeye-CamSI/issues?q=label%3AJanusHDL), each with a small reproducer, found by running our benches on it.
+**Contributions upstream** from this project: issues, ideas, offers and test cases, open and closed. Thanks to the maintainers who attended to them. [JanusHDL](https://que.no/janushdl) has no public tracker (closed source, so it can read encrypted IP): its issues are here, under the [`JanusHDL` label](https://github.com/chili-chips/openeye-CamSI/issues?q=label%3AJanusHDL), each with a small reproducer, found by running our benches on it.
 
-| Tool | Issue | What | State |
-|---|---|---|---|
-| JanusHDL | [#2](https://github.com/chili-chips/openeye-CamSI/issues/2) | after a VPI release (cocotb `Release()`), a variable driven through an output port reads X: a wrong result, cocotb `test_0` (I2C) fails | fixed in 0.36.0, closed 2026-12-11 |
-| JanusHDL | [#3](https://github.com/chili-chips/openeye-CamSI/issues/3) | a cocotb run gets slower the longer it runs: `test_1` does not end in 40 min (Verilator: 11 s) | fixed in 0.36.0, closed 2026-12-11 |
-| JanusHDL | [#4](https://github.com/chili-chips/openeye-CamSI/issues/4) | an `inout` port on a concatenation, or in an instance array, is refused (`i2c_top.sv`): every bench stops at elaboration | fixed in 0.36.0, closed 2026-12-11 |
-| JanusHDL | [#5](https://github.com/chili-chips/openeye-CamSI/issues/5) | `jhdl compare` cannot read an FST from Verilator 5.055 | fixed in 0.36.0, closed 2026-12-11 |
-| JanusHDL | [#6](https://github.com/chili-chips/openeye-CamSI/issues/6) | a VPI force (cocotb `Force()`) does not hold when the driver changes: cocotb `test_0` (I2C) misses the ACK and times out | fixed in 0.37.0, closed 2026-12-14 |
+<table>
+<tr><th><sub>Tool</sub></th><th><sub>Contribution</sub></th><th><sub>What</sub></th><th><sub>State</sub></th></tr>
+<tr><td><sub>JanusHDL</sub></td><td><sub><a href="https://github.com/chili-chips/openeye-CamSI/issues/2">#2</a></sub></td><td><sub>after a VPI release (cocotb <code>Release()</code>), a variable driven through an output port reads X: a wrong result, cocotb <code>test_0</code> (I2C) fails</sub></td><td><sub>fixed in 0.36.0, closed 2026-12-11</sub></td></tr>
+<tr><td><sub>JanusHDL</sub></td><td><sub><a href="https://github.com/chili-chips/openeye-CamSI/issues/3">#3</a></sub></td><td><sub>a cocotb run gets slower the longer it runs: <code>test_1</code> does not end in 40 min (Verilator: 11 s)</sub></td><td><sub>fixed in 0.36.0, closed 2026-12-11</sub></td></tr>
+<tr><td><sub>JanusHDL</sub></td><td><sub><a href="https://github.com/chili-chips/openeye-CamSI/issues/4">#4</a></sub></td><td><sub>an <code>inout</code> port on a concatenation, or in an instance array, is refused (<code>i2c_top.sv</code>): every bench stops at elaboration</sub></td><td><sub>fixed in 0.36.0, closed 2026-12-11</sub></td></tr>
+<tr><td><sub>JanusHDL</sub></td><td><sub><a href="https://github.com/chili-chips/openeye-CamSI/issues/5">#5</a></sub></td><td><sub><code>jhdl compare</code> cannot read an FST from Verilator 5.055</sub></td><td><sub>fixed in 0.36.0, closed 2026-12-11</sub></td></tr>
+<tr><td><sub>JanusHDL</sub></td><td><sub><a href="https://github.com/chili-chips/openeye-CamSI/issues/6">#6</a></sub></td><td><sub>a VPI force (cocotb <code>Force()</code>) does not hold when the driver changes: cocotb <code>test_0</code> (I2C) misses the ACK and times out</sub></td><td><sub>fixed in 0.37.0, closed 2026-12-14</sub></td></tr>
+</table>
 
 
 ## *Acknowledgements*
